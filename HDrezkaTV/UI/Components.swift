@@ -197,13 +197,26 @@ struct KindBadge: View {
             HStack(spacing: 6) {
                 Text(title)
                 Image(systemName: kind.symbol)
+                    .font(.system(size: 19, weight: .semibold))
             }
             .font(.system(size: 18, weight: .semibold))
             .foregroundStyle(.white)
             .padding(.horizontal, 12)
             .padding(.vertical, 6)
-            .background(Color.accentColor, in: UnevenRoundedRectangle(bottomLeadingRadius: 12))
+            .background(backgroundColor, in: UnevenRoundedRectangle(bottomLeadingRadius: 12))
         }
+    }
+
+    private var backgroundColor: Color {
+        let rgb: (red: Double, green: Double, blue: Double) = switch kind {
+        case .film: (8, 117, 133)
+        case .series: (53, 79, 172)
+        case .cartoon: (139, 90, 15)
+        case .anime: (143, 57, 128)
+        case .show: (52, 112, 71)
+        case .unknown: (64, 64, 64)
+        }
+        return Color(red: rgb.red / 255, green: rgb.green / 255, blue: rgb.blue / 255)
     }
 }
 
