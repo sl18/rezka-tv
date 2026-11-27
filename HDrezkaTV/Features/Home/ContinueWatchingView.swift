@@ -2,6 +2,7 @@ import SwiftUI
 
 struct ContinueWatchingView: View {
     let isAtRoot: Bool
+    let entryRequest: Int
 
     @State private var items: [MediaItem]?
     @State private var error: Error?
@@ -12,11 +13,16 @@ struct ContinueWatchingView: View {
     @State private var loadGeneration = 0
     @FocusState private var focusedPoster: MediaItem.ID?
 
+    private var firstPosterID: MediaItem.ID? {
+        items?.first(where: ParentalControl.shared.allows)?.id
+    }
+
     var body: some View {
         ScrollViewReader { scroll in
             ScrollView {
                 VStack(alignment: .leading, spacing: 28) {
                     Text("Продолжить просмотр").font(.largeTitle.bold())
+                        .id(SectionEntryAnchor.top)
                     if let error {
                         ErrorStateView(error: error) { await load() }
                             .frame(maxWidth: .infinity)
@@ -34,6 +40,12 @@ struct ContinueWatchingView: View {
                 }
                 .padding(MediaGridLayout.contentInsets)
                 .padding(.vertical, 26)
+            }
+            .defaultFocus($focusedPoster, posterToRestore ?? returnPoster ?? firstPosterID, priority: .userInitiated)
+            .onChange(of: entryRequest) {
+                guard isAtRoot, let firstPosterID else { return }
+                scroll.scrollTo(firstPosterID, anchor: .topLeading)
+                posterToRestore = firstPosterID
             }
             .onChange(of: isAtRoot) { _, atRoot in
                 if atRoot {

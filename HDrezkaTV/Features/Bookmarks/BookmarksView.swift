@@ -135,7 +135,7 @@ struct BookmarksView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 50) {
                 if !model.folders.isEmpty {
-                    folderBar
+                    folderBar.id(SectionEntryAnchor.top)
                 }
 
                 MediaGrid(items: model.loader.items, onReachEnd: { await model.loader.loadMore() }, actions: actions(for:))
@@ -157,6 +157,7 @@ struct BookmarksView: View {
                         EmptyStateView(text: String(localized: "Закладок пока нет. Создайте папку и добавляйте в неё фильмы и сериалы кнопкой «В закладки» в их карточке.", bundle: AppLanguage.bundle, locale: AppLanguage.locale),
                                        icon: "bookmark")
                         Button("Создать папку") { startEditing(.create) }
+                            .sectionEntryFocus()
                     }
                 }
             }
@@ -231,6 +232,7 @@ struct BookmarksView: View {
                             }
                         }
                     }
+                    .sectionEntryFocus(folder.id == model.folders.first?.id)
                 }
 
                 if let folder = model.selectedFolder {

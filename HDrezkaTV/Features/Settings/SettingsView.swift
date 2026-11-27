@@ -35,7 +35,9 @@ struct SettingsView: View {
                 } label: {
                     LabeledContent("Language", value: AppLanguage.current.title)
                 }
+                .sectionEntryFocus()
             }
+            .id(SectionEntryAnchor.top)
 
             Section("Аккаунт") {
                 LabeledContent(

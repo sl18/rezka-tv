@@ -3,6 +3,8 @@ import SwiftUI
 struct SidebarView: View {
     let selectedSection: MainSection
     var importantUpdatesCount = 0
+    var onEnter: () -> Void = {}
+    var onExit: () -> Void = {}
     let select: (MainSection) -> Void
     @FocusState private var focusedSection: MainSection?
 
@@ -47,11 +49,15 @@ struct SidebarView: View {
         .focusSection()
         .defaultFocus($focusedSection, selectedSection, priority: .userInitiated)
         .onChange(of: focusedSection) { previous, current in
-            guard let current, current != selectedSection else { return }
+            guard let current else {
+                if previous != nil { onExit() }
+                return
+            }
             if previous == nil {
+                onEnter()
                 // Reenter the current section even if the focus engine picked a nearer row.
-                focusedSection = selectedSection
-            } else {
+                if current != selectedSection { focusedSection = selectedSection }
+            } else if current != selectedSection {
                 select(current)
             }
         }

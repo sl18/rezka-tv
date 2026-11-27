@@ -92,13 +92,21 @@ struct PosterCard: View {
     var actions: [CardAction] = []
     var gridFocus: FocusState<MediaItem.ID?>.Binding?
     var restoreFocus = false
+    var isSectionEntry = false
 
+    @Environment(\.sectionEntryBinding) private var sectionEntryBinding
     @FocusState private var isFocused: Bool
     /// The site's card for the title, shown once the poster has kept the focus a moment; the screen
     /// draws it, over every shelf, from where this card reports its bounds.
     @State private var showsInfo = false
 
     private var usesCompactType: Bool { width.map { $0 < 210 } ?? false }
+
+    private var hasFocus: Bool {
+        if let gridFocus { return gridFocus.wrappedValue == item.id }
+        if isSectionEntry, let sectionEntryBinding { return sectionEntryBinding.wrappedValue }
+        return isFocused
+    }
 
     var body: some View {
         // The tvOS card style scales the poster without expanding its layout bounds.
@@ -138,8 +146,8 @@ struct PosterCard: View {
         .fixedSize(horizontal: false, vertical: width != nil)
         .anchorPreference(key: QuickInfoAnchor.Key.self, value: .bounds) { showsInfo ? QuickInfoAnchor(item: item, bounds: $0) : nil }
         // Like pointing at a poster on the site: a moment's rest on it shows the card, moving on hides it.
-        .task(id: gridFocus.map { $0.wrappedValue == item.id } ?? isFocused) {
-            guard gridFocus.map({ $0.wrappedValue == item.id }) ?? isFocused, RezkaParser.idFromPath(item.path) != nil else {
+        .task(id: hasFocus) {
+            guard hasFocus, RezkaParser.idFromPath(item.path) != nil else {
                 withAnimation(.easeOut(duration: 0.15)) { showsInfo = false }
                 return
             }
@@ -168,6 +176,8 @@ struct PosterCard: View {
                     guard !Task.isCancelled else { return }
                     gridFocus.wrappedValue = item.id
                 }
+        } else if isSectionEntry, let sectionEntryBinding {
+            link.focused(sectionEntryBinding)
         } else {
             link.focused($isFocused)
         }
@@ -428,6 +438,7 @@ struct MediaGrid: View {
     let items: [MediaItem]
     var posterFocus: FocusState<MediaItem.ID?>.Binding?
     var posterToRestore: MediaItem.ID?
+    var firstPosterIsEntry = false
     var onReachEnd: (() async -> Void)? = nil
     /// After onReachEnd so a trailing closure keeps meaning onReachEnd.
     var actions: (MediaItem) -> [CardAction] = { _ in [] }
@@ -447,7 +458,8 @@ struct MediaGrid: View {
                 LazyVGrid(columns: MediaGridLayout.columns, alignment: .leading, spacing: MediaGridLayout.rowSpacing) {
                     ForEach(visible) { item in
                         PosterCard(item: item, actions: actions(item), gridFocus: posterFocus,
-                                   restoreFocus: posterToRestore == item.id)
+                                   restoreFocus: posterToRestore == item.id,
+                                   isSectionEntry: firstPosterIsEntry && item.id == visible.first?.id)
                             .id(item.id)
                             .onAppear {
                                 if let onReachEnd, item.id == visible.last?.id {

@@ -196,8 +196,10 @@ private struct NewestShelf: View {
                 }
                 .pickerStyle(.segmented)
                 .labelsHidden()
+                .sectionEntryFocus()
             }
             .padding(MediaGridLayout.contentInsets)
+            .id(SectionEntryAnchor.top)
             .focusSection()
 
             shelf

@@ -36,7 +36,8 @@ struct CollectionsView: View {
             VStack(alignment: .leading, spacing: 40) {
                 LazyVGrid(columns: MediaGridLayout.columns, alignment: .leading, spacing: MediaGridLayout.rowSpacing) {
                     ForEach(model.items) { collection in
-                        CollectionCard(listing: collection.listing, coverURL: collection.coverURL, count: collection.count)
+                        CollectionCard(listing: collection.listing, coverURL: collection.coverURL, count: collection.count,
+                                       isEntry: collection.id == model.items.first?.id)
                             .onAppear {
                                 if collection.id == model.items.last?.id {
                                     Task { await model.loadMore() }
@@ -44,6 +45,7 @@ struct CollectionsView: View {
                             }
                     }
                 }
+                .id(SectionEntryAnchor.top)
 
                 Group {
                     if model.isLoading {
@@ -67,6 +69,7 @@ private struct CollectionCard: View {
     let listing: Listing
     let coverURL: URL?
     let count: Int?
+    let isEntry: Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -86,6 +89,7 @@ private struct CollectionCard: View {
                 }
             }
             .buttonStyle(.card)
+            .sectionEntryFocus(isEntry)
 
             Text(listing.title)
                 .font(.system(size: 24, weight: .medium))

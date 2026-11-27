@@ -183,6 +183,7 @@ struct UpdatesView: View {
             Text("Updates").font(.largeTitle.bold())
 
             Toggle("Only Important", isOn: $onlyImportant)
+                .sectionEntryFocus()
                 .fixedSize(horizontal: true, vertical: false)
 
             Group {

@@ -46,17 +46,19 @@ struct CatalogView: View {
                 HStack(spacing: 30) {
                     // The menus keep their labels whole; the five sort segments take the rest of the row.
                     if let menu {
-                        genreMenu(menu).fixedSize()
+                        genreMenu(menu).fixedSize().sectionEntryFocus()
                     }
                     Picker("Сортировка", selection: $sort) {
                         ForEach(sorts, id: \.self) { Text($0.title).tag($0) }
                     }
                     .pickerStyle(.segmented)
+                    .sectionEntryFocus(menu == nil)
                     if sort == .best {
                         yearMenu.fixedSize()
                     }
                 }
                 .focusSection()
+                .id(SectionEntryAnchor.top)
 
                 MediaGrid(items: loader.items, onReachEnd: { await loader.loadMore() })
                 PagedFooter(loader: loader, emptyText: String(localized: "Здесь пока ничего нет. Попробуйте другую сортировку.", bundle: AppLanguage.bundle, locale: AppLanguage.locale))
@@ -158,16 +160,18 @@ struct ListingView: View {
             VStack(alignment: .leading, spacing: 50) {
                 Text(listing.title)
                     .font(.title2.bold())
+                    .id(SectionEntryAnchor.top)
                 if listing.isSortable {
                     Picker("Сортировка", selection: $filter) {
                         ForEach(CatalogFilter.allCases) { Text($0.title).tag($0) }
                     }
                     .pickerStyle(.segmented)
                     .frame(maxWidth: 1050)
+                    .sectionEntryFocus()
                     .focusSection()
                 }
 
-                MediaGrid(items: loader.items, onReachEnd: { await loader.loadMore() })
+                MediaGrid(items: loader.items, firstPosterIsEntry: !listing.isSortable, onReachEnd: { await loader.loadMore() })
                 PagedFooter(loader: loader, emptyText: listing.isSortable ? String(localized: "Здесь пока ничего нет. Попробуйте другую сортировку.", bundle: AppLanguage.bundle, locale: AppLanguage.locale) : "Здесь пока ничего нет")
             }
             .padding(MediaGridLayout.contentInsets)

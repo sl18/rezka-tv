@@ -10,28 +10,60 @@ struct ContentView: View {
     @State private var showsTour = false
     @State private var path = NavigationPath()
     @State private var searchRequest = 0
+    @FocusState private var entryFocused: Bool
+    @State private var sidebarEntryCount = 0
+    @State private var requestedEntryVisit: Int?
+    @State private var continueEntryRequest = 0
 
     var body: some View {
         HStack(spacing: 0) {
             SidebarView(
                 selectedSection: selectedSection,
                 importantUpdatesCount: updates.todayImportantCount,
+                onEnter: { sidebarEntryCount += 1 },
+                onExit: {
+                    if path.isEmpty, !showsTour, scenePhase == .active {
+                        requestedEntryVisit = sidebarEntryCount
+                    }
+                },
                 select: selectSection
             )
 
             NavigationStack(path: $path) {
-                if let homeSample {
-                    HomeView(sample: homeSample)
-                } else {
-                    sectionContent
-                        .id(selectedSection)
-                        .mediaDestinations()
+                ScrollViewReader { scroll in
+                    Group {
+                        if let homeSample {
+                            HomeView(sample: homeSample)
+                        } else {
+                            sectionContent
+                                .id(selectedSection)
+                                .mediaDestinations()
+                        }
+                    }
+                    .environment(\.sectionEntryBinding, $entryFocused)
+                    .onChange(of: sidebarEntryCount) {
+                        guard path.isEmpty else { return }
+                        scroll.scrollTo(SectionEntryAnchor.top, anchor: .topLeading)
+                    }
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .focusSection()
+            .defaultFocus($entryFocused, true, priority: .userInitiated)
         }
         .ignoresSafeArea(.container, edges: .leading)
+        .task(id: requestedEntryVisit) {
+            guard let requestedEntryVisit else { return }
+            // Let the directional focus update finish before choosing the section's first control.
+            await Task.yield()
+            guard !Task.isCancelled, requestedEntryVisit == sidebarEntryCount,
+                  path.isEmpty, !showsTour, scenePhase == .active else { return }
+            if selectedSection == .continueWatching {
+                continueEntryRequest += 1
+            } else {
+                entryFocused = true
+            }
+        }
         .task(id: mirror) {
             if homeSample == nil { await updates.reload() }
         }
@@ -68,7 +100,7 @@ struct ContentView: View {
     private var sectionContent: some View {
         switch selectedSection {
         case .home: HomeView()
-        case .continueWatching: ContinueWatchingView(isAtRoot: path.isEmpty)
+        case .continueWatching: ContinueWatchingView(isAtRoot: path.isEmpty, entryRequest: continueEntryRequest)
         case .updates: UpdatesView(model: updates)
         case .search: SearchView(focusRequest: searchRequest)
         case .roulette: RouletteView()
