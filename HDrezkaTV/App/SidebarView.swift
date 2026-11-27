@@ -2,11 +2,11 @@ import SwiftUI
 
 struct SidebarView: View {
     let selectedSection: MainSection
+    let focusedSection: FocusState<MainSection?>.Binding
     var importantUpdatesCount = 0
     var onEnter: () -> Void = {}
     var onExit: () -> Void = {}
     let select: (MainSection) -> Void
-    @FocusState private var focusedSection: MainSection?
 
     private static let groups: [[MainSection]] = [
         [.home, .continueWatching, .updates, .search],
@@ -47,8 +47,8 @@ struct SidebarView: View {
                 .ignoresSafeArea(.container, edges: .vertical)
         }
         .focusSection()
-        .defaultFocus($focusedSection, selectedSection, priority: .userInitiated)
-        .onChange(of: focusedSection) { previous, current in
+        .defaultFocus(focusedSection, selectedSection, priority: .userInitiated)
+        .onChange(of: focusedSection.wrappedValue) { previous, current in
             guard let current else {
                 if previous != nil { onExit() }
                 return
@@ -56,7 +56,7 @@ struct SidebarView: View {
             if previous == nil {
                 onEnter()
                 // Reenter the current section even if the focus engine picked a nearer row.
-                if current != selectedSection { focusedSection = selectedSection }
+                if current != selectedSection { focusedSection.wrappedValue = selectedSection }
             } else if current != selectedSection {
                 select(current)
             }
@@ -102,7 +102,7 @@ struct SidebarView: View {
             .padding(.horizontal, 12)
         }
         .buttonStyle(SidebarButtonStyle(isSelected: isSelected))
-        .focused($focusedSection, equals: section)
+        .focused(focusedSection, equals: section)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
@@ -134,8 +134,9 @@ private struct SidebarButtonStyle: ButtonStyle {
 
 #Preview("Sidebar", traits: .fixedLayout(width: 380, height: 900)) {
     @Previewable @State var selection = MainSection.continueWatching
+    @Previewable @FocusState var focusedSection: MainSection?
 
-    SidebarView(selectedSection: selection, importantUpdatesCount: 3) { selection = $0 }
+    SidebarView(selectedSection: selection, focusedSection: $focusedSection, importantUpdatesCount: 3) { selection = $0 }
         .padding(24)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color(white: 0.1))

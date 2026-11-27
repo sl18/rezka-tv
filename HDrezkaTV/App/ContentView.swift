@@ -11,6 +11,7 @@ struct ContentView: View {
     @State private var path = NavigationPath()
     @State private var searchRequest = 0
     @FocusState private var entryFocused: Bool
+    @FocusState private var focusedMenuSection: MainSection?
     @State private var sidebarEntryCount = 0
     @State private var requestedEntryVisit: Int?
     @State private var continueEntryRequest = 0
@@ -19,6 +20,7 @@ struct ContentView: View {
         HStack(spacing: 0) {
             SidebarView(
                 selectedSection: selectedSection,
+                focusedSection: $focusedMenuSection,
                 importantUpdatesCount: updates.todayImportantCount,
                 onEnter: { sidebarEntryCount += 1 },
                 onExit: {
@@ -44,6 +46,7 @@ struct ContentView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .focusSection()
             .defaultFocus($entryFocused, true, priority: .userInitiated)
+            .onExitCommand(perform: path.isEmpty && focusedMenuSection == nil ? focusMenu : nil)
         }
         .ignoresSafeArea(.container, edges: .leading)
         .task(id: requestedEntryVisit) {
@@ -76,6 +79,10 @@ struct ContentView: View {
         .onAppear {
             if homeSample == nil, !onboardingSeen { showsTour = true }
         }
+    }
+
+    private func focusMenu() {
+        focusedMenuSection = selectedSection
     }
 
     private func selectSection(_ section: MainSection) {
