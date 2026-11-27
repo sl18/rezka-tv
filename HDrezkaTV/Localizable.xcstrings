@@ -1265,6 +1265,16 @@
         }
       }
     },
+    "Все" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All"
+          }
+        }
+      }
+    },
     "Всё время" : {
       "localizations" : {
         "en" : {
@@ -3343,22 +3353,22 @@
         }
       }
     },
+    "Новое" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What's New"
+          }
+        }
+      }
+    },
     "Новое достижение" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "New Achievement"
-          }
-        }
-      }
-    },
-    "Новые фильмы, сериалы, мультфильмы и аниме" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "New Movies, Series, Cartoons and Anime"
           }
         }
       }

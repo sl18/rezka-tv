@@ -2,7 +2,7 @@ import SwiftUI
 
 struct ContentView: View {
     @Binding var selectedSection: MainSection
-    var sampleShelves: [HomeModel.Shelf]? = nil
+    var homeSample: HomeView.Sample? = nil
     @AppStorage("onboardingSeen") private var onboardingSeen = false
     @State private var showsTour = false
     @State private var path = NavigationPath()
@@ -13,8 +13,8 @@ struct ContentView: View {
             SidebarView(selectedSection: selectedSection, select: selectSection)
 
             NavigationStack(path: $path) {
-                if let sampleShelves {
-                    HomeView(sampleShelves: sampleShelves)
+                if let homeSample {
+                    HomeView(sample: homeSample)
                 } else {
                     sectionContent
                         .id(selectedSection)
@@ -26,12 +26,12 @@ struct ContentView: View {
         .ignoresSafeArea(.container, edges: .leading)
         .fullScreenCover(isPresented: $showsTour) { OnboardingView() }
         .onAppear {
-            if sampleShelves == nil, !onboardingSeen { showsTour = true }
+            if homeSample == nil, !onboardingSeen { showsTour = true }
         }
     }
 
     private func selectSection(_ section: MainSection) {
-        guard sampleShelves == nil else { return }
+        guard homeSample == nil else { return }
         if selectedSection != section || !path.isEmpty {
             path = NavigationPath()
             selectedSection = section
@@ -58,14 +58,14 @@ struct ContentView: View {
 }
 
 #Preview("Home", traits: .fixedLayout(width: 1920, height: 1080)) {
-    ContentView(selectedSection: .constant(.home), sampleShelves: HomePreviewData.shelves)
+    ContentView(selectedSection: .constant(.home), homeSample: HomePreviewData.sample)
         .environment(\.locale, Locale(identifier: "ru"))
         .preferredColorScheme(.dark)
 }
 
 private enum HomePreviewData {
-    static let shelves: [HomeModel.Shelf] = [
-        .init(title: "Новые фильмы, сериалы, мультфильмы и аниме", items: items("new", [
+    static let sample = HomeView.Sample(
+        newest: items("new", [
             ("Северный ветер", "2026, драма", .film),
             ("Последний рейс", "2026, триллер", .series),
             ("Город под водой", "2025, приключения", .cartoon),
@@ -73,17 +73,19 @@ private enum HomePreviewData {
             ("Звёзды над морем", "2026, фантастика", .anime),
             ("По ту сторону", "2025, драма", .film),
             ("Первый снег", "2026, драма", .series)
-        ])),
-        .init(title: "Последние поступления", items: items("recent", [
-            ("Полночный поезд", "2026, детектив", .film),
-            ("Вторая смена", "2026, комедия", .series),
-            ("За горизонтом", "2025, фантастика", .film),
-            ("Летние дни", "2026, комедия", .cartoon),
-            ("Белый шум", "2026, триллер", .film),
-            ("Карта неба", "2026, приключения", .anime),
-            ("Дом у реки", "2025, драма", .series)
-        ]))
-    ]
+        ]),
+        shelves: [
+            .init(title: "Последние поступления", items: items("recent", [
+                ("Полночный поезд", "2026, детектив", .film),
+                ("Вторая смена", "2026, комедия", .series),
+                ("За горизонтом", "2025, фантастика", .film),
+                ("Летние дни", "2026, комедия", .cartoon),
+                ("Белый шум", "2026, триллер", .film),
+                ("Карта неба", "2026, приключения", .anime),
+                ("Дом у реки", "2025, драма", .series)
+            ]))
+        ]
+    )
 
     private static func items(_ shelf: String, _ titles: [(title: String, subtitle: String, kind: MediaKind)]) -> [MediaItem] {
         titles.enumerated().map { index, item in

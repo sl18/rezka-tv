@@ -18,28 +18,14 @@ final class HomeModel {
     @ObservationIgnored private var loaded: [String: [MediaItem]] = [:]
     @ObservationIgnored private var firstError: Error?
 
-    private enum Source {
-        /// The site's home page slider of recently added titles and episodes.
-        case newest
-        case catalog(CatalogSection?, CatalogFilter)
-
-        func items() async throws -> [MediaItem] {
-            switch self {
-            case .newest: try await RezkaClient.shared.newest()
-            case let .catalog(section, filter): try await RezkaClient.shared.catalog(section, filter: filter).items
-            }
-        }
-    }
-
-    private static var sources: [(String, Source)] {
+    private static var sources: [(title: String, section: CatalogSection?, filter: CatalogFilter)] {
         [
-            (String(localized: "Новые фильмы, сериалы, мультфильмы и аниме", bundle: AppLanguage.bundle, locale: AppLanguage.locale), .newest),
-            (String(localized: "Последние поступления", bundle: AppLanguage.bundle, locale: AppLanguage.locale), .catalog(nil, .last)),
-            (String(localized: "Популярные фильмы", bundle: AppLanguage.bundle, locale: AppLanguage.locale), .catalog(.films, .popular)),
-            (String(localized: "Популярные сериалы", bundle: AppLanguage.bundle, locale: AppLanguage.locale), .catalog(.series, .popular)),
-            (String(localized: "Сейчас смотрят", bundle: AppLanguage.bundle, locale: AppLanguage.locale), .catalog(.films, .watching)),
-            (String(localized: "Мультфильмы", bundle: AppLanguage.bundle, locale: AppLanguage.locale), .catalog(.cartoons, .popular)),
-            (String(localized: "Аниме", bundle: AppLanguage.bundle, locale: AppLanguage.locale), .catalog(.animation, .popular)),
+            (String(localized: "Последние поступления", bundle: AppLanguage.bundle, locale: AppLanguage.locale), nil, .last),
+            (String(localized: "Популярные фильмы", bundle: AppLanguage.bundle, locale: AppLanguage.locale), .films, .popular),
+            (String(localized: "Популярные сериалы", bundle: AppLanguage.bundle, locale: AppLanguage.locale), .series, .popular),
+            (String(localized: "Сейчас смотрят", bundle: AppLanguage.bundle, locale: AppLanguage.locale), .films, .watching),
+            (String(localized: "Мультфильмы", bundle: AppLanguage.bundle, locale: AppLanguage.locale), .cartoons, .popular),
+            (String(localized: "Аниме", bundle: AppLanguage.bundle, locale: AppLanguage.locale), .animation, .popular),
         ]
     }
 
@@ -63,9 +49,11 @@ final class HomeModel {
         // Each result goes through `receive` on the model: collected in locals captured by the group's
         // closure instead, results got lost in optimized (Release) builds and the home stayed empty.
         await withTaskGroup(of: Void.self) { group in
-            for (title, source) in Self.sources {
+            for (title, section, filter) in Self.sources {
                 group.addTask {
-                    await self.receive(title, load: current) { try await source.items() }
+                    await self.receive(title, load: current) {
+                        try await RezkaClient.shared.catalog(section, filter: filter).items
+                    }
                 }
             }
         }
@@ -86,7 +74,7 @@ final class HomeModel {
         switch result {
         case let .success(items):
             loaded[title] = items
-            shelves = Self.sources.map(\.0).compactMap { title in
+            shelves = Self.sources.map(\.title).compactMap { title in
                 loaded[title].flatMap { $0.isEmpty ? nil : Shelf(title: title, items: $0) }
             }
         case let .failure(error) where !error.isCancellation:
@@ -99,34 +87,140 @@ final class HomeModel {
 }
 
 struct HomeView: View {
-    var sampleShelves: [HomeModel.Shelf]? = nil
+    struct Sample {
+        let newest: [MediaItem]
+        let shelves: [HomeModel.Shelf]
+    }
+
+    var sample: Sample?
     @State private var model = HomeModel()
 
-    private var shelves: [HomeModel.Shelf] { sampleShelves ?? model.shelves }
+    private var shelves: [HomeModel.Shelf] { sample?.shelves ?? model.shelves }
 
     var body: some View {
         ScrollView(.vertical) {
             LazyVStack(alignment: .leading, spacing: 26) {
+                NewestShelf(sampleItems: sample?.newest)
+
                 ForEach(shelves) { shelf in
                     MediaRow(title: shelf.title, items: shelf.items, posterWidth: 180, compact: true)
+                }
+
+                if sample == nil, shelves.isEmpty {
+                    if let error = model.error {
+                        ErrorStateView(error: error) { await model.load() }
+                            .frame(maxWidth: .infinity)
+                    } else if model.isLoading {
+                        ProgressView().frame(maxWidth: .infinity)
+                    }
                 }
             }
             .padding(.vertical, 20)
         }
-        .overlay {
-            if sampleShelves == nil, shelves.isEmpty {
-                if let error = model.error {
-                    ErrorStateView(error: error) { await model.load() }
-                } else {
-                    ProgressView()
-                }
-            } else if sampleShelves == nil, ParentalControl.shared.isOn,
-                      !shelves.contains(where: { $0.items.contains(where: ParentalControl.shared.allows) }) {
-                KidModeEmptyView()
+        .task {
+            if sample == nil { await model.loadIfNeeded() }
+        }
+    }
+}
+
+private struct NewestShelf: View {
+    private enum Category: Int, CaseIterable, Identifiable {
+        case all = 0, films = 1, series = 2, cartoons = 3, anime = 82
+
+        var id: Self { self }
+
+        var title: Text {
+            switch self {
+            case .all: Text("Все")
+            case .films: Text("Фильмы")
+            case .series: Text("Сериалы")
+            case .cartoons: Text("Мультфильмы")
+            case .anime: Text("Аниме")
             }
         }
-        .task {
-            if sampleShelves == nil { await model.loadIfNeeded() }
+
+        var kind: MediaKind? {
+            switch self {
+            case .all: nil
+            case .films: .film
+            case .series: .series
+            case .cartoons: .cartoon
+            case .anime: .anime
+            }
         }
+    }
+
+    let sampleItems: [MediaItem]?
+    @State private var category: Category = .all
+    @State private var itemsByCategory: [Category: [MediaItem]] = [:]
+    @State private var errorsByCategory: [Category: Error] = [:]
+
+    private var items: [MediaItem]? {
+        if let sampleItems {
+            guard let kind = category.kind else { return sampleItems }
+            return sampleItems.filter { $0.kind == kind }
+        }
+        return itemsByCategory[category]
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 24) {
+                Text("Новое")
+                    .font(.headline.bold())
+                    .fixedSize()
+                Picker("Новое", selection: $category) {
+                    ForEach(Category.allCases) { category in
+                        category.title.tag(category)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+            }
+            .padding(MediaGridLayout.contentInsets)
+            .focusSection()
+
+            if let items, items.contains(where: ParentalControl.shared.allows) {
+                MediaRow(items: items, posterWidth: 180, compact: true)
+                    .id(category)
+            } else {
+                status
+                    .frame(maxWidth: .infinity, minHeight: 330)
+            }
+        }
+        .task(id: category) {
+            if sampleItems == nil, itemsByCategory[category] == nil {
+                await load(category)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var status: some View {
+        if let items {
+            if items.isEmpty {
+                EmptyStateView(text: String(localized: "Nothing yet", bundle: AppLanguage.bundle, locale: AppLanguage.locale))
+            } else {
+                KidModeEmptyView()
+            }
+        } else if let error = errorsByCategory[category] {
+            let selected = category
+            ErrorStateView(error: error) { await load(selected) }
+        } else {
+            ProgressView()
+        }
+    }
+
+    private func load(_ category: Category) async {
+        errorsByCategory[category] = nil
+        do {
+            let result = try await RezkaClient.shared.newest(section: category.rawValue)
+            guard !Task.isCancelled else { return }
+            itemsByCategory[category] = result
+        } catch where !error.isCancellation {
+            guard !Task.isCancelled else { return }
+            errorsByCategory[category] = error
+            AuthSession.shared.handle(error)
+        } catch { }
     }
 }
