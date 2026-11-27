@@ -87,7 +87,7 @@ struct CardAction: Identifiable {
 
 struct PosterCard: View {
     let item: MediaItem
-    var width: CGFloat = 250
+    var width: CGFloat?
     /// Shown on a long press; no menu when empty.
     var actions: [CardAction] = []
     var gridFocus: FocusState<MediaItem.ID?>.Binding?
@@ -98,11 +98,14 @@ struct PosterCard: View {
     /// draws it, over every shelf, from where this card reports its bounds.
     @State private var showsInfo = false
 
+    private var usesCompactType: Bool { width.map { $0 < 210 } ?? false }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: width < 210 ? 10 : 18) {
+        VStack(alignment: .leading, spacing: usesCompactType ? 10 : 18) {
             withActions(focusableLink(NavigationLink(value: item) {
-                PosterImage(url: item.posterURL)
-                    .frame(width: width, height: width * 1.5)
+                Color.clear
+                    .aspectRatio(2.0 / 3.0, contentMode: .fit)
+                    .overlay { PosterImage(url: item.posterURL) }
                     .overlay(alignment: .topTrailing) { KindBadge(kind: item.kind) }
                     .overlay(alignment: .bottomLeading) {
                         if let badge = item.badge {
@@ -120,16 +123,16 @@ struct PosterCard: View {
 
             VStack(alignment: .leading, spacing: 4) {
                 Text(item.title)
-                    .font(.system(size: width < 210 ? 21 : 24, weight: .medium))
+                    .font(.system(size: usesCompactType ? 21 : 24, weight: .medium))
                     .lineLimit(2)
                 if !item.subtitle.isEmpty {
                     Text(item.subtitle)
-                        .font(.system(size: width < 210 ? 17 : 20))
+                        .font(.system(size: usesCompactType ? 17 : 20))
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                 }
             }
-            .frame(width: width, alignment: .leading)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .frame(width: width)
         .anchorPreference(key: QuickInfoAnchor.Key.self, value: .bounds) { showsInfo ? QuickInfoAnchor(item: item, bounds: $0) : nil }
@@ -390,6 +393,12 @@ struct MediaRow: View {
     }
 }
 
+enum MediaGridLayout {
+    static let contentInsets = EdgeInsets(top: 0, leading: 44, bottom: 0, trailing: 12)
+    static let rowSpacing: CGFloat = 36
+    static let columns = Array(repeating: GridItem(.flexible(minimum: 0), spacing: 32, alignment: .top), count: 6)
+}
+
 /// A vertical grid of posters that asks for more when its last item appears.
 struct MediaGrid: View {
     let items: [MediaItem]
@@ -406,16 +415,14 @@ struct MediaGrid: View {
     @State private var extraPages = 0
     private static let maxExtraPages = 6
 
-    private let columns = [GridItem(.adaptive(minimum: 210, maximum: 210), spacing: 32, alignment: .top)]
-
     var body: some View {
         Group {
             if !items.isEmpty, visible.isEmpty, onReachEnd == nil || extraPages >= Self.maxExtraPages || ParentalControl.shared.limit == nil {
                 KidModeEmptyView()
             } else {
-                LazyVGrid(columns: columns, alignment: .leading, spacing: 36) {
+                LazyVGrid(columns: MediaGridLayout.columns, alignment: .leading, spacing: MediaGridLayout.rowSpacing) {
                     ForEach(visible) { item in
-                        PosterCard(item: item, width: 210, actions: actions(item), gridFocus: posterFocus,
+                        PosterCard(item: item, actions: actions(item), gridFocus: posterFocus,
                                    restoreFocus: posterToRestore == item.id)
                             .id(item.id)
                             .onAppear {

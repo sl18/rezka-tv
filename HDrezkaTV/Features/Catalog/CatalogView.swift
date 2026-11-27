@@ -61,7 +61,7 @@ struct CatalogView: View {
                 MediaGrid(items: loader.items, onReachEnd: { await loader.loadMore() })
                 PagedFooter(loader: loader, emptyText: String(localized: "Здесь пока ничего нет. Попробуйте другую сортировку.", bundle: AppLanguage.bundle, locale: AppLanguage.locale))
             }
-            .padding(.horizontal, 80)
+            .padding(MediaGridLayout.contentInsets)
             .padding(.vertical, 40)
         }
         .task { await SiteMenu.shared.loadIfNeeded() }
@@ -170,7 +170,7 @@ struct ListingView: View {
                 MediaGrid(items: loader.items, onReachEnd: { await loader.loadMore() })
                 PagedFooter(loader: loader, emptyText: listing.isSortable ? String(localized: "Здесь пока ничего нет. Попробуйте другую сортировку.", bundle: AppLanguage.bundle, locale: AppLanguage.locale) : "Здесь пока ничего нет")
             }
-            .padding(.horizontal, 80)
+            .padding(MediaGridLayout.contentInsets)
             .padding(.vertical, 40)
         }
         .task(id: filter) {

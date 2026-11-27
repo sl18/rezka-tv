@@ -32,7 +32,7 @@ struct ContinueWatchingView: View {
                         ProgressView().frame(maxWidth: .infinity)
                     }
                 }
-                .padding(.horizontal, 44)
+                .padding(MediaGridLayout.contentInsets)
                 .padding(.vertical, 26)
             }
             .onChange(of: isAtRoot) { _, atRoot in

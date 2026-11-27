@@ -31,12 +31,10 @@ final class CollectionsModel {
 struct CollectionsView: View {
     @State private var model = CollectionsModel()
 
-    private let columns = [GridItem(.adaptive(minimum: 300, maximum: 300), spacing: 36, alignment: .top)]
-
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 40) {
-                LazyVGrid(columns: columns, alignment: .leading, spacing: 60) {
+                LazyVGrid(columns: MediaGridLayout.columns, alignment: .leading, spacing: MediaGridLayout.rowSpacing) {
                     CollectionCard(listing: .announcements, coverURL: nil, count: nil, icon: "megaphone")
                     ForEach(model.items) { collection in
                         CollectionCard(listing: collection.listing, coverURL: collection.coverURL, count: collection.count)
@@ -57,7 +55,7 @@ struct CollectionsView: View {
                 }
                 .frame(maxWidth: .infinity)
             }
-            .padding(.horizontal, 80)
+            .padding(MediaGridLayout.contentInsets)
             .padding(.vertical, 40)
         }
         .task {
@@ -76,17 +74,18 @@ private struct CollectionCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             NavigationLink(value: listing) {
-                Group {
-                    if let icon {
-                        ZStack {
-                            LinearGradient(colors: [Color(white: 0.24), Color(white: 0.12)], startPoint: .topLeading, endPoint: .bottomTrailing)
-                            Image(systemName: icon).font(.system(size: 70)).foregroundStyle(.secondary)
+                Color.clear
+                    .aspectRatio(300.0 / 174.0, contentMode: .fit)
+                    .overlay {
+                        if let icon {
+                            ZStack {
+                                LinearGradient(colors: [Color(white: 0.24), Color(white: 0.12)], startPoint: .topLeading, endPoint: .bottomTrailing)
+                                Image(systemName: icon).font(.system(size: 70)).foregroundStyle(.secondary)
+                            }
+                        } else {
+                            PosterImage(url: coverURL)
                         }
-                    } else {
-                        PosterImage(url: coverURL)
                     }
-                }
-                .frame(width: 300, height: 174)
                 .overlay(alignment: .bottomTrailing) {
                     if let count {
                         Text("\(count)")
@@ -103,7 +102,7 @@ private struct CollectionCard: View {
             Text(listing.title)
                 .font(.system(size: 24, weight: .medium))
                 .lineLimit(2)
-                .frame(width: 300, alignment: .leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 }

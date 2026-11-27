@@ -17,7 +17,7 @@ struct SearchView: View {
                     PagedFooter(loader: loader, emptyText: String(localized: "По запросу «\(loader.key ?? "")» ничего не найдено", bundle: AppLanguage.bundle, locale: AppLanguage.locale))
                 }
             }
-            .padding(.horizontal, 80)
+            .padding(MediaGridLayout.contentInsets)
             .padding(.vertical, 40)
         }
         .task(id: focusRequest) {

@@ -141,7 +141,7 @@ struct BookmarksView: View {
                     PagedFooter(loader: model.loader, emptyText: String(localized: "В этой папке пока пусто. Добавляйте сюда фильмы и сериалы кнопкой «В закладки» в их карточке.", bundle: AppLanguage.bundle, locale: AppLanguage.locale))
                 }
             }
-            .padding(.horizontal, 80)
+            .padding(MediaGridLayout.contentInsets)
             .padding(.vertical, 40)
         }
         .overlay {
