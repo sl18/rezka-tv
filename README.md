@@ -15,3 +15,5 @@ Use Xcode with the tvOS SDK installed. The deployment target is tvOS 18 or later
 1. Open `HDrezkaTV.xcodeproj` in Xcode. Xcode resolves SwiftSoup through Swift Package Manager.
 2. In the **HDrezkaTV** target under **Signing & Capabilities**, select your development team. Set a unique bundle identifier if Xcode requires one.
 3. Pair your Apple TV in **Window → Devices and Simulators**, select it as the run destination for **HDrezkaTV**, then choose **Product → Run** (`⌘R`).
+
+To keep your development team out of Git, create `Config/Signing.local.xcconfig` with `DEVELOPMENT_TEAM = YOUR_TEAM_ID` instead of selecting a team in the project editor. Xcode reads this optional local file for both Debug and Release.
