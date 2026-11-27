@@ -3,6 +3,7 @@ import SwiftUI
 struct SidebarView: View {
     let selectedSection: MainSection
     let select: (MainSection) -> Void
+    @FocusState private var focusedSection: MainSection?
 
     private static let groups: [[MainSection]] = [
         [.home, .continueWatching, .updates, .search],
@@ -37,6 +38,7 @@ struct SidebarView: View {
                 .ignoresSafeArea(.container, edges: .vertical)
         }
         .focusSection()
+        .defaultFocus($focusedSection, selectedSection, priority: .userInitiated)
     }
 
     private func row(_ section: MainSection) -> some View {
@@ -57,6 +59,7 @@ struct SidebarView: View {
             .padding(.horizontal, 12)
         }
         .buttonStyle(SidebarButtonStyle(isSelected: isSelected))
+        .focused($focusedSection, equals: section)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
