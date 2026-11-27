@@ -103,7 +103,7 @@ struct HomeView: View {
                 NewestShelf(sampleItems: sample?.newest)
 
                 ForEach(shelves) { shelf in
-                    MediaRow(title: shelf.title, items: shelf.items, posterWidth: 180, compact: true)
+                    MediaRow(title: shelf.title, items: shelf.items, compact: true)
                 }
 
                 if sample == nil, shelves.isEmpty {
@@ -181,7 +181,7 @@ private struct NewestShelf: View {
             .focusSection()
 
             if let items, items.contains(where: ParentalControl.shared.allows) {
-                MediaRow(items: items, posterWidth: 180, compact: true)
+                MediaRow(items: items, compact: true)
                     .id(category)
             } else {
                 status

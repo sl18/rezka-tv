@@ -103,8 +103,7 @@ struct PosterCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: usesCompactType ? 10 : 18) {
             withActions(focusableLink(NavigationLink(value: item) {
-                Color.clear
-                    .aspectRatio(2.0 / 3.0, contentMode: .fit)
+                posterBounds
                     .overlay { PosterImage(url: item.posterURL) }
                     .overlay(alignment: .topTrailing) { KindBadge(kind: item.kind) }
                     .overlay(alignment: .bottomLeading) {
@@ -135,6 +134,7 @@ struct PosterCard: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .frame(width: width)
+        .fixedSize(horizontal: false, vertical: width != nil)
         .anchorPreference(key: QuickInfoAnchor.Key.self, value: .bounds) { showsInfo ? QuickInfoAnchor(item: item, bounds: $0) : nil }
         // Like pointing at a poster on the site: a moment's rest on it shows the card, moving on hides it.
         .task(id: gridFocus.map { $0.wrappedValue == item.id } ?? isFocused) {
@@ -145,6 +145,15 @@ struct PosterCard: View {
             try? await Task.sleep(for: .seconds(1.5))
             guard !Task.isCancelled else { return }
             withAnimation(.easeOut(duration: 0.25)) { showsInfo = true }
+        }
+    }
+
+    @ViewBuilder
+    private var posterBounds: some View {
+        if let width {
+            Color.clear.frame(width: width, height: width * 1.5)
+        } else {
+            Color.clear.aspectRatio(2.0 / 3.0, contentMode: .fit)
         }
     }
 
@@ -359,7 +368,6 @@ struct QuickInfoView: View {
 struct MediaRow: View {
     var title: String? = nil
     let items: [MediaItem]
-    var posterWidth: CGFloat = 250
     var compact = false
     var actions: (MediaItem) -> [CardAction] = { _ in [] }
 
@@ -383,7 +391,7 @@ struct MediaRow: View {
             ScrollView(.horizontal) {
                 LazyHStack(alignment: .top, spacing: compact ? 30 : 48) {
                     ForEach(visible) { item in
-                        PosterCard(item: item, width: posterWidth, actions: actions(item))
+                        PosterCard(item: item, width: compact ? 180 : 250, actions: actions(item))
                     }
                 }
                 .padding(.horizontal, compact ? 44 : 80)
