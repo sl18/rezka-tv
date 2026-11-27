@@ -22,7 +22,6 @@ struct ContinueWatchingView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 28) {
                     Text("Продолжить просмотр").font(.largeTitle.bold())
-                        .id(SectionEntryAnchor.top)
                     if let error {
                         ErrorStateView(error: error) { await load() }
                             .frame(maxWidth: .infinity)
@@ -44,8 +43,7 @@ struct ContinueWatchingView: View {
             .defaultFocus($focusedPoster, posterToRestore ?? returnPoster ?? firstPosterID, priority: .userInitiated)
             .onChange(of: entryRequest) {
                 guard isAtRoot, let firstPosterID else { return }
-                scroll.scrollTo(firstPosterID, anchor: .topLeading)
-                posterToRestore = firstPosterID
+                focusedPoster = firstPosterID
             }
             .onChange(of: isAtRoot) { _, atRoot in
                 if atRoot {

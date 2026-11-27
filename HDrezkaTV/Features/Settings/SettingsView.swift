@@ -37,7 +37,6 @@ struct SettingsView: View {
                 }
                 .sectionEntryFocus()
             }
-            .id(SectionEntryAnchor.top)
 
             Section("Аккаунт") {
                 LabeledContent(

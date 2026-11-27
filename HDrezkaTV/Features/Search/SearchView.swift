@@ -12,7 +12,6 @@ struct SearchView: View {
                 TextField("Фильмы, сериалы, мультфильмы", text: $query)
                     .sectionEntryFocus()
                     .frame(maxWidth: 720)
-                    .id(SectionEntryAnchor.top)
                 MediaGrid(items: loader.items, onReachEnd: { await loader.loadMore() })
                 if loader.key != nil {
                     PagedFooter(loader: loader, emptyText: String(localized: "По запросу «\(loader.key ?? "")» ничего не найдено", bundle: AppLanguage.bundle, locale: AppLanguage.locale))

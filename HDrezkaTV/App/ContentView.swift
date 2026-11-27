@@ -30,22 +30,16 @@ struct ContentView: View {
             )
 
             NavigationStack(path: $path) {
-                ScrollViewReader { scroll in
-                    Group {
-                        if let homeSample {
-                            HomeView(sample: homeSample)
-                        } else {
-                            sectionContent
-                                .id(selectedSection)
-                                .mediaDestinations()
-                        }
-                    }
-                    .environment(\.sectionEntryBinding, $entryFocused)
-                    .onChange(of: sidebarEntryCount) {
-                        guard path.isEmpty else { return }
-                        scroll.scrollTo(SectionEntryAnchor.top, anchor: .topLeading)
+                Group {
+                    if let homeSample {
+                        HomeView(sample: homeSample)
+                    } else {
+                        sectionContent
+                            .id(selectedSection)
+                            .mediaDestinations()
                     }
                 }
+                .environment(\.sectionEntryBinding, $entryFocused)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .focusSection()

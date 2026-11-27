@@ -135,7 +135,7 @@ struct BookmarksView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 50) {
                 if !model.folders.isEmpty {
-                    folderBar.id(SectionEntryAnchor.top)
+                    folderBar
                 }
 
                 MediaGrid(items: model.loader.items, onReachEnd: { await model.loader.loadMore() }, actions: actions(for:))

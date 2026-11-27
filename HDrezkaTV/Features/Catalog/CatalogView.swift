@@ -58,7 +58,6 @@ struct CatalogView: View {
                     }
                 }
                 .focusSection()
-                .id(SectionEntryAnchor.top)
 
                 MediaGrid(items: loader.items, onReachEnd: { await loader.loadMore() })
                 PagedFooter(loader: loader, emptyText: String(localized: "Здесь пока ничего нет. Попробуйте другую сортировку.", bundle: AppLanguage.bundle, locale: AppLanguage.locale))
@@ -160,7 +159,6 @@ struct ListingView: View {
             VStack(alignment: .leading, spacing: 50) {
                 Text(listing.title)
                     .font(.title2.bold())
-                    .id(SectionEntryAnchor.top)
                 if listing.isSortable {
                     Picker("Сортировка", selection: $filter) {
                         ForEach(CatalogFilter.allCases) { Text($0.title).tag($0) }

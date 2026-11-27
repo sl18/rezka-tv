@@ -40,7 +40,6 @@ struct StatsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 40) {
                 header
-                    .id(SectionEntryAnchor.top)
                     .focusSection()
                 links
                     .focusSection()

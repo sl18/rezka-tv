@@ -199,7 +199,6 @@ private struct NewestShelf: View {
                 .sectionEntryFocus()
             }
             .padding(MediaGridLayout.contentInsets)
-            .id(SectionEntryAnchor.top)
             .focusSection()
 
             shelf

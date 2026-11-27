@@ -19,7 +19,6 @@ struct RouletteView: View {
         ScrollView {
             VStack(spacing: 40) {
                 filters
-                    .id(SectionEntryAnchor.top)
                     .focusSection()
                 if model.isEmptyForAge, let limit = ParentalControl.shared.limit {
                     emptyForAge(limit)

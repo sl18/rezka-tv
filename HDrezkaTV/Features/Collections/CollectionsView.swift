@@ -45,7 +45,6 @@ struct CollectionsView: View {
                             }
                     }
                 }
-                .id(SectionEntryAnchor.top)
 
                 Group {
                     if model.isLoading {

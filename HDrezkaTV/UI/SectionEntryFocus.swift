@@ -1,7 +1,5 @@
 import SwiftUI
 
-enum SectionEntryAnchor: Hashable { case top }
-
 private struct SectionEntryBindingKey: EnvironmentKey {
     static let defaultValue: FocusState<Bool>.Binding? = nil
 }
