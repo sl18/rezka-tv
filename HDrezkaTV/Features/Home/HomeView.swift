@@ -124,6 +124,8 @@ struct HomeView: View {
 }
 
 private struct NewestShelf: View {
+    private static let minimumShelfHeight: CGFloat = 380
+
     private enum Category: Int, CaseIterable, Identifiable {
         case all = 0, films = 1, series = 2, cartoons = 3, anime = 82
 
@@ -152,6 +154,7 @@ private struct NewestShelf: View {
 
     let sampleItems: [MediaItem]?
     @State private var category: Category = .all
+    @State private var previousLoadedCategory: Category?
     @State private var itemsByCategory: [Category: [MediaItem]] = [:]
     @State private var errorsByCategory: [Category: Error] = [:]
 
@@ -163,13 +166,30 @@ private struct NewestShelf: View {
         return itemsByCategory[category]
     }
 
+    private var selection: Binding<Category> {
+        Binding {
+            category
+        } set: { next in
+            if itemsByCategory[category] != nil { previousLoadedCategory = category }
+            category = next
+        }
+    }
+
+    private var isLoading: Bool { items == nil && errorsByCategory[category] == nil }
+
+    private var displayedCategory: Category {
+        isLoading ? previousLoadedCategory ?? category : category
+    }
+
+    private var displayedItems: [MediaItem]? { items ?? itemsByCategory[displayedCategory] }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 24) {
                 Text("Новое")
                     .font(.headline.bold())
                     .fixedSize()
-                Picker("Новое", selection: $category) {
+                Picker("Новое", selection: selection) {
                     ForEach(Category.allCases) { category in
                         category.title.tag(category)
                     }
@@ -180,19 +200,37 @@ private struct NewestShelf: View {
             .padding(MediaGridLayout.contentInsets)
             .focusSection()
 
-            if let items, items.contains(where: ParentalControl.shared.allows) {
-                MediaRow(items: items, compact: true)
-                    .id(category)
-            } else {
-                status
-                    .frame(maxWidth: .infinity, minHeight: 330)
-            }
+            shelf
         }
         .task(id: category) {
             if sampleItems == nil, itemsByCategory[category] == nil {
                 await load(category)
             }
         }
+    }
+
+    private var shelf: some View {
+        Group {
+            if let displayedItems, displayedItems.contains(where: ParentalControl.shared.allows) {
+                MediaRow(items: displayedItems, compact: true)
+                    .id(displayedCategory)
+                    .overlay(alignment: .topLeading) {
+                        if isLoading {
+                            ProgressView()
+                                .padding(10)
+                                .background(.regularMaterial, in: Capsule())
+                                .padding(.top, 18)
+                                .padding(.leading, MediaGridLayout.contentInsets.leading + 8)
+                                .allowsHitTesting(false)
+                        }
+                    }
+            } else {
+                status.frame(maxWidth: .infinity, minHeight: Self.minimumShelfHeight)
+            }
+        }
+        // Keep the next shelf in place even when the new titles fit on fewer lines.
+        .frame(minHeight: Self.minimumShelfHeight, alignment: .top)
+        .animation(nil, value: displayedCategory)
     }
 
     @ViewBuilder
