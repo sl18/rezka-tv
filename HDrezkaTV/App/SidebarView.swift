@@ -1,0 +1,98 @@
+import SwiftUI
+
+struct SidebarView: View {
+    let selectedSection: MainSection
+    let select: (MainSection) -> Void
+
+    private static let groups: [[MainSection]] = [
+        [.home, .continueWatching, .updates, .search],
+        [.roulette] + CatalogSection.allCases.map(MainSection.catalog) + [.collections],
+        [.bookmarks, .stats, .settings]
+    ]
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) {
+                ForEach(Self.groups.indices, id: \.self) { index in
+                    if index > 0 {
+                        Rectangle()
+                            .fill(Brand.stroke)
+                            .frame(height: 1)
+                            .padding(.horizontal, 12)
+                    }
+                    VStack(spacing: 3) {
+                        ForEach(Self.groups[index]) { section in
+                            row(section)
+                        }
+                    }
+                }
+            }
+            .padding(12)
+        }
+        .scrollIndicators(.hidden)
+        .frame(width: 288)
+        .background {
+            Rectangle()
+                .fill(Brand.panel)
+                .ignoresSafeArea(.container, edges: .vertical)
+        }
+        .focusSection()
+    }
+
+    private func row(_ section: MainSection) -> some View {
+        let isSelected = section == selectedSection
+        return Button {
+            select(section)
+        } label: {
+            HStack(spacing: 12) {
+                Image(systemName: section.icon)
+                    .font(.system(size: 20, weight: .medium))
+                    .frame(width: 28)
+                section.title
+                    .font(.system(size: 21, weight: isSelected ? .semibold : .medium))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.85)
+            }
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            .padding(.horizontal, 12)
+        }
+        .buttonStyle(SidebarButtonStyle(isSelected: isSelected))
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+}
+
+private struct SidebarButtonStyle: ButtonStyle {
+    let isSelected: Bool
+
+    func makeBody(configuration: Configuration) -> some View {
+        Row(configuration: configuration, isSelected: isSelected)
+    }
+
+    private struct Row: View {
+        let configuration: Configuration
+        let isSelected: Bool
+        @Environment(\.isFocused) private var isFocused
+
+        var body: some View {
+            configuration.label
+                .foregroundStyle(isFocused ? Color.black : Color.primary.opacity(isSelected ? 1 : 0.82))
+                .background(
+                    isFocused ? Color.white : isSelected ? Brand.focused : .clear,
+                    in: RoundedRectangle(cornerRadius: 10)
+                )
+                .contentShape(RoundedRectangle(cornerRadius: 10))
+                .scaleEffect(configuration.isPressed ? 0.98 : 1)
+        }
+    }
+}
+
+#Preview("Sidebar", traits: .fixedLayout(width: 380, height: 900)) {
+    @Previewable @State var selection = MainSection.continueWatching
+
+    SidebarView(selectedSection: selection) { selection = $0 }
+        .padding(24)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color(white: 0.1))
+        .environment(\.locale, Locale(identifier: "ru"))
+        .preferredColorScheme(.dark)
+}

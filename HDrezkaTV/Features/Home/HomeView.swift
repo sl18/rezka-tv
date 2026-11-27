@@ -7,13 +7,11 @@ final class HomeModel {
         let title: String
         let items: [MediaItem]
         var id: String { title }
-        var isContinue: Bool { title == HomeModel.continueTitle }
     }
 
     private(set) var shelves: [Shelf] = []
     private(set) var isLoading = false
     private(set) var error: Error?
-    var removalError: String?
     /// Bumped per load so a superseded or cancelled load never overwrites a newer result.
     private var generation = 0
     /// What the current load has brought so far, by shelf title.
@@ -33,16 +31,17 @@ final class HomeModel {
         }
     }
 
-    nonisolated static var continueTitle: String { String(localized: "Продолжить просмотр", bundle: AppLanguage.bundle, locale: AppLanguage.locale) }
-    private static let sources: [(String, Source)] = [
-        (String(localized: "Новые фильмы, сериалы, мультфильмы и аниме", bundle: AppLanguage.bundle, locale: AppLanguage.locale), .newest),
-        (String(localized: "Новинки", bundle: AppLanguage.bundle, locale: AppLanguage.locale), .catalog(nil, .last)),
-        (String(localized: "Популярные фильмы", bundle: AppLanguage.bundle, locale: AppLanguage.locale), .catalog(.films, .popular)),
-        (String(localized: "Популярные сериалы", bundle: AppLanguage.bundle, locale: AppLanguage.locale), .catalog(.series, .popular)),
-        (String(localized: "Сейчас смотрят", bundle: AppLanguage.bundle, locale: AppLanguage.locale), .catalog(.films, .watching)),
-        (String(localized: "Мультфильмы", bundle: AppLanguage.bundle, locale: AppLanguage.locale), .catalog(.cartoons, .popular)),
-        (String(localized: "Аниме", bundle: AppLanguage.bundle, locale: AppLanguage.locale), .catalog(.animation, .popular)),
-    ]
+    private static var sources: [(String, Source)] {
+        [
+            (String(localized: "Новые фильмы, сериалы, мультфильмы и аниме", bundle: AppLanguage.bundle, locale: AppLanguage.locale), .newest),
+            (String(localized: "Новинки", bundle: AppLanguage.bundle, locale: AppLanguage.locale), .catalog(nil, .last)),
+            (String(localized: "Популярные фильмы", bundle: AppLanguage.bundle, locale: AppLanguage.locale), .catalog(.films, .popular)),
+            (String(localized: "Популярные сериалы", bundle: AppLanguage.bundle, locale: AppLanguage.locale), .catalog(.series, .popular)),
+            (String(localized: "Сейчас смотрят", bundle: AppLanguage.bundle, locale: AppLanguage.locale), .catalog(.films, .watching)),
+            (String(localized: "Мультфильмы", bundle: AppLanguage.bundle, locale: AppLanguage.locale), .catalog(.cartoons, .popular)),
+            (String(localized: "Аниме", bundle: AppLanguage.bundle, locale: AppLanguage.locale), .catalog(.animation, .popular)),
+        ]
+    }
 
     func loadIfNeeded() async {
         if shelves.isEmpty { await load() }
@@ -64,9 +63,6 @@ final class HomeModel {
         // Each result goes through `receive` on the model: collected in locals captured by the group's
         // closure instead, results got lost in optimized (Release) builds and the home stayed empty.
         await withTaskGroup(of: Void.self) { group in
-            group.addTask {
-                await self.receive(Self.continueTitle, load: current) { try await RezkaClient.shared.continueWatching() }
-            }
             for (title, source) in Self.sources {
                 group.addTask {
                     await self.receive(title, load: current) { try await source.items() }
@@ -90,88 +86,47 @@ final class HomeModel {
         switch result {
         case let .success(items):
             loaded[title] = items
-            shelves = ([Self.continueTitle] + Self.sources.map(\.0)).compactMap { title in
+            shelves = Self.sources.map(\.0).compactMap { title in
                 loaded[title].flatMap { $0.isEmpty ? nil : Shelf(title: title, items: $0) }
             }
-        case let .failure(error) where !error.isCancellation && title != Self.continueTitle:
+        case let .failure(error) where !error.isCancellation:
             firstError = firstError ?? error
         default:
             break
         }
     }
 
-    /// Re-reads only "continue watching", e.g. after the player closed.
-    func refreshContinue() async {
-        guard !shelves.isEmpty, let items = try? await RezkaClient.shared.continueWatching() else { return }
-        setContinue(items)
-    }
-
-    func removeFromContinue(_ item: MediaItem) async {
-        guard let id = item.continueId else { return }
-        do {
-            try await RezkaClient.shared.removeFromContinue(id: id)
-            let remaining = shelves.first(where: \.isContinue)?.items.filter { $0.id != item.id } ?? []
-            setContinue(remaining)
-            // Without this the details screen would still offer to resume the title.
-            if let postId = RezkaParser.idFromPath(item.path) {
-                WatchProgressStore.shared.remove(postId: postId)
-            }
-        } catch {
-            removalError = error.localizedDescription
-            AuthSession.shared.handle(error)
-        }
-    }
-
-    private func setContinue(_ items: [MediaItem]) {
-        shelves.removeAll(where: \.isContinue)
-        if !items.isEmpty {
-            shelves.insert(Shelf(title: Self.continueTitle, items: items), at: 0)
-        }
-    }
 }
 
 struct HomeView: View {
+    var sampleShelves: [HomeModel.Shelf]? = nil
     @State private var model = HomeModel()
+
+    private var shelves: [HomeModel.Shelf] { sampleShelves ?? model.shelves }
 
     var body: some View {
         ScrollView(.vertical) {
-            LazyVStack(alignment: .leading, spacing: 60) {
-                ForEach(model.shelves) { shelf in
-                    if shelf.isContinue {
-                        MediaRow(title: shelf.title, items: shelf.items) { item in
-                            [CardAction(title: String(localized: "Убрать из «Продолжить просмотр»", bundle: AppLanguage.bundle, locale: AppLanguage.locale), systemImage: "trash", isDestructive: true) {
-                                Task { await model.removeFromContinue(item) }
-                            }]
-                        }
-                    } else {
-                        MediaRow(title: shelf.title, items: shelf.items)
-                    }
+            LazyVStack(alignment: .leading, spacing: 26) {
+                ForEach(shelves) { shelf in
+                    MediaRow(title: shelf.title, items: shelf.items, posterWidth: 180, compact: true)
                 }
             }
-            .padding(.vertical, 40)
+            .padding(.vertical, 20)
         }
         .overlay {
-            if model.shelves.isEmpty {
+            if sampleShelves == nil, shelves.isEmpty {
                 if let error = model.error {
                     ErrorStateView(error: error) { await model.load() }
                 } else {
                     ProgressView()
                 }
-            } else if ParentalControl.shared.isOn, !model.shelves.contains(where: { $0.items.contains(where: ParentalControl.shared.allows) }) {
+            } else if sampleShelves == nil, ParentalControl.shared.isOn,
+                      !shelves.contains(where: { $0.items.contains(where: ParentalControl.shared.allows) }) {
                 KidModeEmptyView()
             }
         }
-        .task { await model.loadIfNeeded() }
-        .onReceive(NotificationCenter.default.publisher(for: .watchHistoryChanged)) { _ in
-            Task { await model.refreshContinue() }
-        }
-        .alert("Не удалось убрать", isPresented: Binding(
-            get: { model.removalError != nil },
-            set: { if !$0 { model.removalError = nil } }
-        )) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(model.removalError ?? "")
+        .task {
+            if sampleShelves == nil { await model.loadIfNeeded() }
         }
     }
 }

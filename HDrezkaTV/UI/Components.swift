@@ -90,6 +90,8 @@ struct PosterCard: View {
     var width: CGFloat = 250
     /// Shown on a long press; no menu when empty.
     var actions: [CardAction] = []
+    var gridFocus: FocusState<MediaItem.ID?>.Binding?
+    var restoreFocus = false
 
     @FocusState private var isFocused: Bool
     /// The site's card for the title, shown once the poster has kept the focus a moment; the screen
@@ -97,8 +99,8 @@ struct PosterCard: View {
     @State private var showsInfo = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            withActions(NavigationLink(value: item) {
+        VStack(alignment: .leading, spacing: width < 210 ? 10 : 18) {
+            withActions(focusableLink(NavigationLink(value: item) {
                 PosterImage(url: item.posterURL)
                     .frame(width: width, height: width * 1.5)
                     .overlay(alignment: .topTrailing) { KindBadge(kind: item.kind) }
@@ -114,16 +116,15 @@ struct PosterCard: View {
                         }
                     }
             }
-            .buttonStyle(.card)
-            .focused($isFocused))
+            .buttonStyle(.card)))
 
             VStack(alignment: .leading, spacing: 4) {
                 Text(item.title)
-                    .font(.system(size: 24, weight: .medium))
+                    .font(.system(size: width < 210 ? 21 : 24, weight: .medium))
                     .lineLimit(2)
                 if !item.subtitle.isEmpty {
                     Text(item.subtitle)
-                        .font(.system(size: 20))
+                        .font(.system(size: width < 210 ? 17 : 20))
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                 }
@@ -133,14 +134,29 @@ struct PosterCard: View {
         .frame(width: width)
         .anchorPreference(key: QuickInfoAnchor.Key.self, value: .bounds) { showsInfo ? QuickInfoAnchor(item: item, bounds: $0) : nil }
         // Like pointing at a poster on the site: a moment's rest on it shows the card, moving on hides it.
-        .task(id: isFocused) {
-            guard isFocused, RezkaParser.idFromPath(item.path) != nil else {
+        .task(id: gridFocus.map { $0.wrappedValue == item.id } ?? isFocused) {
+            guard gridFocus.map({ $0.wrappedValue == item.id }) ?? isFocused, RezkaParser.idFromPath(item.path) != nil else {
                 withAnimation(.easeOut(duration: 0.15)) { showsInfo = false }
                 return
             }
             try? await Task.sleep(for: .seconds(1.5))
             guard !Task.isCancelled else { return }
             withAnimation(.easeOut(duration: 0.25)) { showsInfo = true }
+        }
+    }
+
+    @ViewBuilder
+    private func focusableLink(_ link: some View) -> some View {
+        if let gridFocus {
+            link.focused(gridFocus, equals: item.id)
+                .task(id: restoreFocus) {
+                    guard restoreFocus else { return }
+                    await Task.yield()
+                    guard !Task.isCancelled else { return }
+                    gridFocus.wrappedValue = item.id
+                }
+        } else {
+            link.focused($isFocused)
         }
     }
 
@@ -340,6 +356,8 @@ struct QuickInfoView: View {
 struct MediaRow: View {
     let title: String
     let items: [MediaItem]
+    var posterWidth: CGFloat = 250
+    var compact = false
     var actions: (MediaItem) -> [CardAction] = { _ in [] }
 
     /// Without what kid mode hides.
@@ -353,18 +371,18 @@ struct MediaRow: View {
     }
 
     private var shelf: some View {
-        VStack(alignment: .leading, spacing: 24) {
+        VStack(alignment: .leading, spacing: compact ? 10 : 24) {
             Text(title)
-                .font(.title3.bold())
-                .padding(.horizontal, 80)
+                .font(compact ? .headline.bold() : .title3.bold())
+                .padding(.horizontal, compact ? 44 : 80)
             ScrollView(.horizontal) {
-                LazyHStack(alignment: .top, spacing: 48) {
+                LazyHStack(alignment: .top, spacing: compact ? 30 : 48) {
                     ForEach(visible) { item in
-                        PosterCard(item: item, actions: actions(item))
+                        PosterCard(item: item, width: posterWidth, actions: actions(item))
                     }
                 }
-                .padding(.horizontal, 80)
-                .padding(.vertical, 20)
+                .padding(.horizontal, compact ? 44 : 80)
+                .padding(.vertical, compact ? 10 : 20)
             }
             .scrollClipDisabled()
         }
@@ -375,7 +393,9 @@ struct MediaRow: View {
 /// A vertical grid of posters that asks for more when its last item appears.
 struct MediaGrid: View {
     let items: [MediaItem]
-    var onReachEnd: () async -> Void = {}
+    var posterFocus: FocusState<MediaItem.ID?>.Binding?
+    var posterToRestore: MediaItem.ID?
+    var onReachEnd: (() async -> Void)? = nil
     /// After onReachEnd so a trailing closure keeps meaning onReachEnd.
     var actions: (MediaItem) -> [CardAction] = { _ in [] }
 
@@ -386,18 +406,20 @@ struct MediaGrid: View {
     @State private var extraPages = 0
     private static let maxExtraPages = 6
 
-    private let columns = Array(repeating: GridItem(.fixed(250), spacing: 48, alignment: .top), count: 6)
+    private let columns = [GridItem(.adaptive(minimum: 210, maximum: 210), spacing: 32, alignment: .top)]
 
     var body: some View {
         Group {
-            if !items.isEmpty, visible.isEmpty, extraPages >= Self.maxExtraPages || ParentalControl.shared.limit == nil {
+            if !items.isEmpty, visible.isEmpty, onReachEnd == nil || extraPages >= Self.maxExtraPages || ParentalControl.shared.limit == nil {
                 KidModeEmptyView()
             } else {
-                LazyVGrid(columns: columns, alignment: .leading, spacing: 60) {
+                LazyVGrid(columns: columns, alignment: .leading, spacing: 36) {
                     ForEach(visible) { item in
-                        PosterCard(item: item, actions: actions(item))
+                        PosterCard(item: item, width: 210, actions: actions(item), gridFocus: posterFocus,
+                                   restoreFocus: posterToRestore == item.id)
+                            .id(item.id)
                             .onAppear {
-                                if item.id == visible.last?.id {
+                                if let onReachEnd, item.id == visible.last?.id {
                                     Task { await onReachEnd() }
                                 }
                             }
@@ -408,7 +430,7 @@ struct MediaGrid: View {
         // With only a few cards let through, nothing would scroll to the end to load more: look a few
         // pages further before saying there is nothing for this age.
         .task(id: items.count) {
-            guard ParentalControl.shared.isOn, !items.isEmpty, visible.count < 12, extraPages < Self.maxExtraPages else { return }
+            guard let onReachEnd, ParentalControl.shared.isOn, !items.isEmpty, visible.count < 12, extraPages < Self.maxExtraPages else { return }
             extraPages += 1
             await onReachEnd()
             // The list ended: nothing more to wait for.

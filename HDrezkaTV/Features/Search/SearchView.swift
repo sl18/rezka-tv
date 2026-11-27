@@ -1,13 +1,18 @@
 import SwiftUI
 
 struct SearchView: View {
+    let focusRequest: Int
+    @FocusState private var isSearchFocused: Bool
     @State private var query = ""
     @State private var loader = PagedLoader()
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 40) {
-                MediaGrid(items: loader.items) { await loader.loadMore() }
+                TextField("Фильмы, сериалы, мультфильмы", text: $query)
+                    .focused($isSearchFocused)
+                    .frame(maxWidth: 720)
+                MediaGrid(items: loader.items, onReachEnd: { await loader.loadMore() })
                 if loader.key != nil {
                     PagedFooter(loader: loader, emptyText: String(localized: "По запросу «\(loader.key ?? "")» ничего не найдено", bundle: AppLanguage.bundle, locale: AppLanguage.locale))
                 }
@@ -15,7 +20,11 @@ struct SearchView: View {
             .padding(.horizontal, 80)
             .padding(.vertical, 40)
         }
-        .searchable(text: $query, prompt: "Фильмы, сериалы, мультфильмы")
+        .task(id: focusRequest) {
+            await Task.yield()
+            guard !Task.isCancelled else { return }
+            isSearchFocused = true
+        }
         .task(id: query) {
             let text = query.trimmingCharacters(in: .whitespacesAndNewlines)
             guard text.count >= 2 else {

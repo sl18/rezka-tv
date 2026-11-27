@@ -4,7 +4,7 @@ import SwiftUI
 struct HDrezkaTVApp: App {
     @Environment(\.scenePhase) private var scenePhase
     @AppStorage(AppLanguage.storageKey) private var language = AppLanguage.system.rawValue
-    @State private var selectedTab = "home"
+    @State private var selectedSection: MainSection = .home
 
     init() {
         URLCache.shared = URLCache(memoryCapacity: 80 * 1024 * 1024, diskCapacity: 400 * 1024 * 1024)
@@ -12,7 +12,7 @@ struct HDrezkaTVApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootView(selectedTab: $selectedTab)
+            RootView(selectedSection: $selectedSection)
                 .id(language)
                 .environment(\.locale, AppLanguage.locale)
                 .environment(AuthSession.shared)
@@ -29,12 +29,12 @@ struct HDrezkaTVApp: App {
 }
 
 struct RootView: View {
-    @Binding var selectedTab: String
+    @Binding var selectedSection: MainSection
     @Environment(AuthSession.self) private var auth
 
     var body: some View {
         if auth.isLoggedIn {
-            MainTabView(selectedTab: $selectedTab)
+            ContentView(selectedSection: $selectedSection)
                 .task { AchievementTracker.shared.start() }
         } else {
             LoginView()
@@ -42,46 +42,40 @@ struct RootView: View {
     }
 }
 
-struct MainTabView: View {
-    @Binding var selectedTab: String
-    @AppStorage("onboardingSeen") private var onboardingSeen = false
-    @State private var showsTour = false
+enum MainSection: Hashable, Identifiable {
+    case home, continueWatching, updates, search, roulette
+    case catalog(CatalogSection)
+    case collections, bookmarks, stats, settings
 
-    var body: some View {
-        TabView(selection: $selectedTab) {
-            Tab("Главная", systemImage: "house", value: "home") {
-                NavigationStack { HomeView().mediaDestinations() }
-            }
-            Tab("Updates", systemImage: "clock.arrow.circlepath", value: "updates") {
-                NavigationStack { UpdatesView().mediaDestinations() }
-            }
-            Tab(value: "search", role: .search) {
-                NavigationStack { SearchView().mediaDestinations() }
-            }
-            Tab("Что посмотреть?", systemImage: "dice", value: "roulette") {
-                NavigationStack { RouletteView().mediaDestinations() }
-            }
-            ForEach(CatalogSection.allCases) { section in
-                Tab(section.title, systemImage: section.systemImage, value: "catalog-" + section.id) {
-                    NavigationStack { CatalogView(section: section).mediaDestinations() }
-                }
-            }
-            Tab("Подборки", systemImage: "square.stack", value: "collections") {
-                NavigationStack { CollectionsView().mediaDestinations() }
-            }
-            Tab("Закладки", systemImage: "bookmark", value: "bookmarks") {
-                NavigationStack { BookmarksView().mediaDestinations() }
-            }
-            Tab("Итоги", systemImage: "chart.bar.fill", value: "stats") {
-                NavigationStack { StatsView().mediaDestinations() }
-            }
-            Tab("Настройки", systemImage: "gearshape", value: "settings") {
-                NavigationStack { SettingsView() }
-            }
+    var id: Self { self }
+
+    var title: Text {
+        switch self {
+        case .home: Text("Главная")
+        case .continueWatching: Text("Продолжить просмотр")
+        case .updates: Text("Updates")
+        case .search: Text("Поиск")
+        case .roulette: Text("Что посмотреть?")
+        case let .catalog(section): Text(section.title)
+        case .collections: Text("Подборки")
+        case .bookmarks: Text("Закладки")
+        case .stats: Text("Итоги")
+        case .settings: Text("Настройки")
         }
-        .tabViewStyle(.sidebarAdaptable)
-        // The tour, once after signing in; Settings opens it again.
-        .fullScreenCover(isPresented: $showsTour) { OnboardingView() }
-        .onAppear { if !onboardingSeen { showsTour = true } }
+    }
+
+    var icon: String {
+        switch self {
+        case .home: "house"
+        case .continueWatching: "play.rectangle"
+        case .updates: "clock.arrow.circlepath"
+        case .search: "magnifyingglass"
+        case .roulette: "dice"
+        case let .catalog(section): section.systemImage
+        case .collections: "square.stack"
+        case .bookmarks: "bookmark"
+        case .stats: "chart.bar.fill"
+        case .settings: "gearshape"
+        }
     }
 }

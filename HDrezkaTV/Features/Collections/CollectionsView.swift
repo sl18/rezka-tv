@@ -31,7 +31,7 @@ final class CollectionsModel {
 struct CollectionsView: View {
     @State private var model = CollectionsModel()
 
-    private let columns = Array(repeating: GridItem(.fixed(380), spacing: 48, alignment: .top), count: 4)
+    private let columns = [GridItem(.adaptive(minimum: 300, maximum: 300), spacing: 36, alignment: .top)]
 
     var body: some View {
         ScrollView {
@@ -86,7 +86,7 @@ private struct CollectionCard: View {
                         PosterImage(url: coverURL)
                     }
                 }
-                .frame(width: 380, height: 220)
+                .frame(width: 300, height: 174)
                 .overlay(alignment: .bottomTrailing) {
                     if let count {
                         Text("\(count)")
@@ -103,7 +103,7 @@ private struct CollectionCard: View {
             Text(listing.title)
                 .font(.system(size: 24, weight: .medium))
                 .lineLimit(2)
-                .frame(width: 380, alignment: .leading)
+                .frame(width: 300, alignment: .leading)
         }
     }
 }
