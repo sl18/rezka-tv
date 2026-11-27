@@ -45,7 +45,7 @@ struct RootView: View {
 enum MainSection: Hashable, Identifiable {
     case home, continueWatching, updates, search, roulette
     case catalog(CatalogSection)
-    case collections, bookmarks, stats, settings
+    case collections, announcements, bookmarks, stats, settings
 
     var id: Self { self }
 
@@ -58,6 +58,7 @@ enum MainSection: Hashable, Identifiable {
         case .roulette: Text("Что посмотреть?")
         case let .catalog(section): Text(section.title)
         case .collections: Text("Подборки")
+        case .announcements: Text("Анонсы")
         case .bookmarks: Text("Закладки")
         case .stats: Text("Итоги")
         case .settings: Text("Настройки")
@@ -73,6 +74,7 @@ enum MainSection: Hashable, Identifiable {
         case .roulette: "dice"
         case let .catalog(section): section.systemImage
         case .collections: "square.stack"
+        case .announcements: "megaphone"
         case .bookmarks: "bookmark"
         case .stats: "chart.bar.fill"
         case .settings: "gearshape"

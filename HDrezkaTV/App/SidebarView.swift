@@ -6,7 +6,7 @@ struct SidebarView: View {
 
     private static let groups: [[MainSection]] = [
         [.home, .continueWatching, .updates, .search],
-        [.roulette] + CatalogSection.allCases.map(MainSection.catalog) + [.collections],
+        [.roulette] + CatalogSection.allCases.map(MainSection.catalog) + [.collections, .announcements],
         [.bookmarks, .stats, .settings]
     ]
 

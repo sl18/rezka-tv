@@ -27,7 +27,7 @@ final class CollectionsModel {
     }
 }
 
-/// The site's collections ("Фильмы Netflix", "Сериалы 2024 года"…), with announcements first.
+/// The site's collections ("Фильмы Netflix", "Сериалы 2024 года"…).
 struct CollectionsView: View {
     @State private var model = CollectionsModel()
 
@@ -35,7 +35,6 @@ struct CollectionsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 40) {
                 LazyVGrid(columns: MediaGridLayout.columns, alignment: .leading, spacing: MediaGridLayout.rowSpacing) {
-                    CollectionCard(listing: .announcements, coverURL: nil, count: nil, icon: "megaphone")
                     ForEach(model.items) { collection in
                         CollectionCard(listing: collection.listing, coverURL: collection.coverURL, count: collection.count)
                             .onAppear {
@@ -68,24 +67,13 @@ private struct CollectionCard: View {
     let listing: Listing
     let coverURL: URL?
     let count: Int?
-    /// Drawn instead of a cover, for entries the site shows without one.
-    var icon: String? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             NavigationLink(value: listing) {
                 Color.clear
                     .aspectRatio(300.0 / 174.0, contentMode: .fit)
-                    .overlay {
-                        if let icon {
-                            ZStack {
-                                LinearGradient(colors: [Color(white: 0.24), Color(white: 0.12)], startPoint: .topLeading, endPoint: .bottomTrailing)
-                                Image(systemName: icon).font(.system(size: 70)).foregroundStyle(.secondary)
-                            }
-                        } else {
-                            PosterImage(url: coverURL)
-                        }
-                    }
+                    .overlay { PosterImage(url: coverURL) }
                 .overlay(alignment: .bottomTrailing) {
                     if let count {
                         Text("\(count)")
