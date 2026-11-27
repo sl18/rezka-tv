@@ -124,7 +124,7 @@ struct HomeView: View {
 }
 
 private struct NewestShelf: View {
-    private static let minimumShelfHeight: CGFloat = 380
+    private static let minimumShelfHeight: CGFloat = 396
 
     private enum Category: Int, CaseIterable, Identifiable {
         case all = 0, films = 1, series = 2, cartoons = 3, anime = 82

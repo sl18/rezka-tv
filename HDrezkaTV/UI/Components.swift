@@ -101,7 +101,8 @@ struct PosterCard: View {
     private var usesCompactType: Bool { width.map { $0 < 210 } ?? false }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: usesCompactType ? 10 : 18) {
+        // The tvOS card style scales the poster without expanding its layout bounds.
+        VStack(alignment: .leading, spacing: usesCompactType ? 26 : 32) {
             withActions(focusableLink(NavigationLink(value: item) {
                 posterBounds
                     .overlay { PosterImage(url: item.posterURL) }
