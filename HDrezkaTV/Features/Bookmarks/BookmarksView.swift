@@ -77,6 +77,7 @@ final class BookmarksModel {
             try await RezkaClient.shared.deleteBookmarkFolder(id: folder.id)
             folders.removeAll { $0.id == folder.id }
             selectedFolderId = folders.first?.id
+            NotificationCenter.default.post(name: .bookmarksChanged, object: nil)
         } catch {
             report(error)
         }
@@ -90,6 +91,7 @@ final class BookmarksModel {
             try await RezkaClient.shared.removeBookmark(postId: postId, folder: folder.id)
             loader.remove(id: item.id)
             update(folder.id) { BookmarkFolder(id: $0.id, name: $0.name, count: $0.count.map { max($0 - 1, 0) }) }
+            NotificationCenter.default.post(name: .bookmarksChanged, object: nil)
         } catch {
             report(error)
         }

@@ -3,15 +3,15 @@ import Foundation
 /// The site mirror all requests go to. Stored in UserDefaults so it can be changed when a domain gets blocked.
 enum Mirror {
     static let fallback = URL(string: "https://rezka.fi/")!
-    private static let key = "mirror"
+    static let storageKey = "mirror"
 
     static var current: URL {
         get {
-            UserDefaults.standard.string(forKey: key).flatMap(normalize) ?? fallback
+            UserDefaults.standard.string(forKey: storageKey).flatMap(normalize) ?? fallback
         }
         set {
             let old = current
-            UserDefaults.standard.set(newValue.absoluteString, forKey: key)
+            UserDefaults.standard.set(newValue.absoluteString, forKey: storageKey)
             CookieVault.migrate(from: old, to: newValue)
         }
     }

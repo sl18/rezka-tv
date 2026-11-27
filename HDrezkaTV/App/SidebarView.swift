@@ -2,6 +2,7 @@ import SwiftUI
 
 struct SidebarView: View {
     let selectedSection: MainSection
+    var importantUpdatesCount = 0
     let select: (MainSection) -> Void
     @FocusState private var focusedSection: MainSection?
 
@@ -12,25 +13,31 @@ struct SidebarView: View {
     ]
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 12) {
-                ForEach(Self.groups.indices, id: \.self) { index in
-                    if index > 0 {
-                        Rectangle()
-                            .fill(Brand.stroke)
-                            .frame(height: 1)
-                            .padding(.horizontal, 12)
-                    }
-                    VStack(spacing: 3) {
-                        ForEach(Self.groups[index]) { section in
-                            row(section)
+        VStack(spacing: 0) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 12) {
+                    ForEach(Self.groups.indices, id: \.self) { index in
+                        if index > 0 {
+                            Rectangle()
+                                .fill(Brand.stroke)
+                                .frame(height: 1)
+                                .padding(.horizontal, 12)
+                        }
+                        VStack(spacing: 3) {
+                            ForEach(Self.groups[index]) { section in
+                                row(section)
+                            }
                         }
                     }
                 }
+                .padding(12)
             }
-            .padding(12)
+            .scrollIndicators(.hidden)
+
+            if importantUpdatesCount > 0 {
+                updatesHint
+            }
         }
-        .scrollIndicators(.hidden)
         .frame(width: 288)
         .background {
             Rectangle()
@@ -48,6 +55,27 @@ struct SidebarView: View {
                 select(current)
             }
         }
+    }
+
+    private var updatesHint: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: "bell.badge.fill")
+                .font(.system(size: 22, weight: .semibold))
+                .foregroundStyle(Brand.gold)
+                .accessibilityHidden(true)
+
+            VStack(alignment: .leading, spacing: 3) {
+                Text("Глянь в обновы")
+                    .font(.system(size: 20, weight: .semibold))
+                Text("\(importantUpdatesCount) series today")
+                    .font(.system(size: 16))
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .accessibilityElement(children: .combine)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 24)
+        .padding(.vertical, 16)
     }
 
     private func row(_ section: MainSection) -> some View {
@@ -101,7 +129,7 @@ private struct SidebarButtonStyle: ButtonStyle {
 #Preview("Sidebar", traits: .fixedLayout(width: 380, height: 900)) {
     @Previewable @State var selection = MainSection.continueWatching
 
-    SidebarView(selectedSection: selection) { selection = $0 }
+    SidebarView(selectedSection: selection, importantUpdatesCount: 3) { selection = $0 }
         .padding(24)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color(white: 0.1))

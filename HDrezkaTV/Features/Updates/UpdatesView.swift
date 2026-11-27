@@ -13,12 +13,32 @@ final class UpdatesModel {
     private var continueMirror: URL?
     private var continueGeneration = 0
     private var loadedMirror: URL?
+    private var feedGeneration = 0
+    private var bookmarksGeneration = 0
     private var bookmarkTitleIDs: Set<String> = []
     private var bookmarksMirror: URL?
 
     var hasImportantData: Bool {
         let mirror = Mirror.current
         return loadedMirror == mirror && continueMirror == mirror && bookmarksMirror == mirror
+    }
+
+    var todayImportantCount: Int {
+        guard hasImportantData, let today = days.first(where: \.isToday) else { return 0 }
+        return Set(today.updates.lazy
+            .filter { ParentalControl.shared.allows($0.item) && self.isImportant($0.item) }
+            .map { Self.titleID($0.item.path) }).count
+    }
+
+    func isImportant(_ item: MediaItem) -> Bool {
+        isInContinueWatching(item) || isBookmarked(item)
+    }
+
+    func reload() async {
+        async let feed: Void = load()
+        async let watching: Void = refreshContinue()
+        async let bookmarks: Void = refreshBookmarks()
+        _ = await (feed, watching, bookmarks)
     }
 
     func refreshContinue() async {
@@ -37,7 +57,7 @@ final class UpdatesModel {
             continueTitleIDs = Set(items.map { Self.titleID($0.path) })
             continueMirror = mirror
         } catch where !error.isCancellation {
-            guard generation == continueGeneration else { return }
+            guard !Task.isCancelled, generation == continueGeneration, mirror == Mirror.current else { return }
             continueError = error
             AuthSession.shared.handle(error)
         } catch {}
@@ -52,6 +72,8 @@ final class UpdatesModel {
     }
 
     func refreshBookmarks() async {
+        bookmarksGeneration += 1
+        let generation = bookmarksGeneration
         let mirror = Mirror.current
         bookmarksError = nil
         do {
@@ -61,7 +83,7 @@ final class UpdatesModel {
                 var page = 1
                 while true {
                     try Task.checkCancellation()
-                    guard mirror == Mirror.current else { return }
+                    guard generation == bookmarksGeneration, mirror == Mirror.current else { return }
                     let result = try await RezkaClient.shared.bookmarks(folder: folder.id, page: page)
                     ids.formUnion(result.items.map { Self.titleID($0.path) })
                     guard result.hasMore else { break }
@@ -69,11 +91,11 @@ final class UpdatesModel {
                 }
             }
             try Task.checkCancellation()
-            guard mirror == Mirror.current else { return }
+            guard generation == bookmarksGeneration, mirror == Mirror.current else { return }
             bookmarkTitleIDs = ids
             bookmarksMirror = mirror
         } catch {
-            guard !Task.isCancelled, !error.isCancellation, mirror == Mirror.current else { return }
+            guard !Task.isCancelled, !error.isCancellation, generation == bookmarksGeneration, mirror == Mirror.current else { return }
             bookmarksMirror = nil
             bookmarksError = error
         }
@@ -102,19 +124,23 @@ final class UpdatesModel {
     }
 
     func load() async {
-        guard !isLoading else { return }
+        feedGeneration += 1
+        let generation = feedGeneration
+        let mirror = Mirror.current
         isLoading = true
         error = nil
-        let mirror = Mirror.current
-        defer { isLoading = false }
+        defer {
+            if generation == feedGeneration { isLoading = false }
+        }
         do {
             let result = try await RezkaClient.shared.seriesUpdates()
             try Task.checkCancellation()
             // A response from the old mirror must not replace the current feed.
-            guard mirror == Mirror.current else { return }
+            guard generation == feedGeneration, mirror == Mirror.current else { return }
             days = result
             loadedMirror = mirror
         } catch where !error.isCancellation {
+            guard !Task.isCancelled, generation == feedGeneration, mirror == Mirror.current else { return }
             self.error = error
             AuthSession.shared.handle(error)
         } catch {}
@@ -122,9 +148,8 @@ final class UpdatesModel {
 }
 
 struct UpdatesView: View {
-    @State private var model = UpdatesModel()
+    let model: UpdatesModel
     @State private var expandedByDay: [SeriesUpdateDay.ID: Bool] = [:]
-    @State private var bookmarksRevision = 0
     @FocusState private var focusedDay: SeriesUpdateDay.ID?
     @AppStorage("updatesOnlyContinueWatching") private var onlyImportant = false
 
@@ -132,7 +157,7 @@ struct UpdatesView: View {
         guard onlyImportant else { return model.days }
         return model.days.compactMap { day in
             let updates = day.updates.filter {
-                model.isInContinueWatching($0.item) || model.isBookmarked($0.item)
+                model.isImportant($0.item)
             }
             return updates.isEmpty ? nil : SeriesUpdateDay(dateLabel: day.dateLabel, updates: updates)
         }
@@ -162,7 +187,7 @@ struct UpdatesView: View {
 
             Group {
                 if let error = model.error ?? (onlyImportant ? model.continueError ?? model.bookmarksError : nil) {
-                    ErrorStateView(error: error) { await reload() }
+                    ErrorStateView(error: error) { await model.reload() }
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else if (model.isLoading && model.days.isEmpty)
                             || (onlyImportant && (model.isLoadingContinue || !model.hasImportantData)) {
@@ -202,15 +227,6 @@ struct UpdatesView: View {
         }
         .padding(.horizontal, 80)
         .padding(.vertical, 40)
-        .task { await model.load() }
-        .task { await model.refreshContinue() }
-        .task(id: bookmarksRevision) { await model.refreshBookmarks() }
-        .onReceive(NotificationCenter.default.publisher(for: .watchHistoryChanged)) { _ in
-            Task { await model.refreshContinue() }
-        }
-        .onReceive(NotificationCenter.default.publisher(for: .bookmarksChanged)) { _ in
-            bookmarksRevision += 1
-        }
     }
 
     private func dayHeader(_ day: SeriesUpdateDay, isExpanded: Bool) -> some View {
@@ -295,11 +311,5 @@ struct UpdatesView: View {
             return String(localized: "No recent updates.", bundle: AppLanguage.bundle, locale: AppLanguage.locale)
         }
         return String(localized: "Updates are hidden by parental controls.", bundle: AppLanguage.bundle, locale: AppLanguage.locale)
-    }
-
-    private func reload() async {
-        if onlyImportant { bookmarksRevision += 1 }
-        await model.load()
-        if onlyImportant { await model.refreshContinue() }
     }
 }

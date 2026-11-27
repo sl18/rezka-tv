@@ -3,6 +3,9 @@ import SwiftUI
 struct ContentView: View {
     @Binding var selectedSection: MainSection
     var homeSample: HomeView.Sample? = nil
+    @Environment(\.scenePhase) private var scenePhase
+    @AppStorage(Mirror.storageKey) private var mirror: String?
+    @State private var updates = UpdatesModel()
     @AppStorage("onboardingSeen") private var onboardingSeen = false
     @State private var showsTour = false
     @State private var path = NavigationPath()
@@ -10,7 +13,11 @@ struct ContentView: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            SidebarView(selectedSection: selectedSection, select: selectSection)
+            SidebarView(
+                selectedSection: selectedSection,
+                importantUpdatesCount: updates.todayImportantCount,
+                select: selectSection
+            )
 
             NavigationStack(path: $path) {
                 if let homeSample {
@@ -25,6 +32,20 @@ struct ContentView: View {
             .focusSection()
         }
         .ignoresSafeArea(.container, edges: .leading)
+        .task(id: mirror) {
+            if homeSample == nil { await updates.reload() }
+        }
+        .onChange(of: scenePhase) { _, current in
+            if homeSample == nil, current == .active {
+                Task { await updates.load() }
+            }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .watchHistoryChanged)) { _ in
+            if homeSample == nil { Task { await updates.refreshContinue() } }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .bookmarksChanged)) { _ in
+            if homeSample == nil { Task { await updates.refreshBookmarks() } }
+        }
         .fullScreenCover(isPresented: $showsTour) { OnboardingView() }
         .onAppear {
             if homeSample == nil, !onboardingSeen { showsTour = true }
@@ -48,7 +69,7 @@ struct ContentView: View {
         switch selectedSection {
         case .home: HomeView()
         case .continueWatching: ContinueWatchingView(isAtRoot: path.isEmpty)
-        case .updates: UpdatesView()
+        case .updates: UpdatesView(model: updates)
         case .search: SearchView(focusRequest: searchRequest)
         case .roulette: RouletteView()
         case let .catalog(section): CatalogView(section: section)
