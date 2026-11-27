@@ -34,7 +34,7 @@ final class HomeModel {
     private static var sources: [(String, Source)] {
         [
             (String(localized: "Новые фильмы, сериалы, мультфильмы и аниме", bundle: AppLanguage.bundle, locale: AppLanguage.locale), .newest),
-            (String(localized: "Новинки", bundle: AppLanguage.bundle, locale: AppLanguage.locale), .catalog(nil, .last)),
+            (String(localized: "Последние поступления", bundle: AppLanguage.bundle, locale: AppLanguage.locale), .catalog(nil, .last)),
             (String(localized: "Популярные фильмы", bundle: AppLanguage.bundle, locale: AppLanguage.locale), .catalog(.films, .popular)),
             (String(localized: "Популярные сериалы", bundle: AppLanguage.bundle, locale: AppLanguage.locale), .catalog(.series, .popular)),
             (String(localized: "Сейчас смотрят", bundle: AppLanguage.bundle, locale: AppLanguage.locale), .catalog(.films, .watching)),

@@ -3333,16 +3333,6 @@
         }
       }
     },
-    "Новинки" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "New Arrivals"
-          }
-        }
-      }
-    },
     "Новогодний" : {
       "localizations" : {
         "en" : {
@@ -4109,6 +4099,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Last 3 Years"
+          }
+        }
+      }
+    },
+    "Последние поступления" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New Arrivals"
           }
         }
       }
