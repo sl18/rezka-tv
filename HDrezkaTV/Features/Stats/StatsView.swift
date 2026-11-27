@@ -15,9 +15,9 @@ struct StatsView: View {
 
         var title: String {
             switch self {
-            case .month: String(localized: "Месяц")
-            case .year: String(localized: "Год")
-            case .all: String(localized: "Всё время")
+            case .month: String(localized: "Месяц", bundle: AppLanguage.bundle, locale: AppLanguage.locale)
+            case .year: String(localized: "Год", bundle: AppLanguage.bundle, locale: AppLanguage.locale)
+            case .all: String(localized: "Всё время", bundle: AppLanguage.bundle, locale: AppLanguage.locale)
             }
         }
     }
@@ -47,7 +47,7 @@ struct StatsView: View {
                     goal
                 }
                 if summary.total < 60 {
-                    EmptyStateView(text: String(localized: "Здесь появятся итоги, когда вы что-нибудь посмотрите в REZKA на этом Apple TV."), icon: "chart.bar")
+                    EmptyStateView(text: String(localized: "Здесь появятся итоги, когда вы что-нибудь посмотрите в REZKA на этом Apple TV.", bundle: AppLanguage.bundle, locale: AppLanguage.locale), icon: "chart.bar")
                         .frame(maxWidth: .infinity)
                         .focusPanel()
                 } else {
@@ -119,9 +119,9 @@ struct StatsView: View {
     private var links: some View {
         HStack(spacing: 40) {
             linkCard(.passport, symbol: "globe.europe.africa.fill", title: "Кинопаспорт",
-                     detail: String(localized: "Стран в паспорте: \(FilmPassport.stamps(from: stats).count)"))
+                     detail: String(localized: "Стран в паспорте: \(FilmPassport.stamps(from: stats).count)", bundle: AppLanguage.bundle, locale: AppLanguage.locale))
             linkCard(.achievements, symbol: "medal.fill", title: "Достижения",
-                     detail: String(localized: "Получено \(tracker.earned.count) из \(Achievement.all.count)"))
+                     detail: String(localized: "Получено \(tracker.earned.count) из \(Achievement.all.count)", bundle: AppLanguage.bundle, locale: AppLanguage.locale))
         }
     }
 
@@ -421,7 +421,7 @@ struct StatsView: View {
                 .frame(width: 60, height: 90)
                 .clipShape(RoundedRectangle(cornerRadius: 10))
             VStack(alignment: .leading, spacing: 4) {
-                Text(title?.name ?? String(localized: "Без названия"))
+                Text(title?.name ?? String(localized: "Без названия", bundle: AppLanguage.bundle, locale: AppLanguage.locale))
                     .lineLimit(1)
                 if let kind = title?.kind.title {
                     Text(kind)
@@ -514,15 +514,15 @@ struct StatsView: View {
 
     /// Ahead or behind an even pace, and what it takes to make it by the end of the year.
     private func goalPace(target: Int, done: Int, elapsed: Double, interval: DateInterval, isThisYear: Bool) -> String {
-        if done >= target { return String(localized: "Цель выполнена") }
-        guard isThisYear else { return String(localized: "Не хватило: \(target - done)") }
+        if done >= target { return String(localized: "Цель выполнена", bundle: AppLanguage.bundle, locale: AppLanguage.locale) }
+        guard isThisYear else { return String(localized: "Не хватило: \(target - done)", bundle: AppLanguage.bundle, locale: AppLanguage.locale) }
         let behind = Int((Double(target) * elapsed).rounded(.down)) - done
-        let pace = behind > 0 ? String(localized: "Отстаёте от плана на \(behind).")
-            : behind < 0 ? String(localized: "Опережаете план на \(-behind).")
-            : String(localized: "Идёте точно по плану.")
+        let pace = behind > 0 ? String(localized: "Отстаёте от плана на \(behind).", bundle: AppLanguage.bundle, locale: AppLanguage.locale)
+            : behind < 0 ? String(localized: "Опережаете план на \(-behind).", bundle: AppLanguage.bundle, locale: AppLanguage.locale)
+            : String(localized: "Идёте точно по плану.", bundle: AppLanguage.bundle, locale: AppLanguage.locale)
         let weeksLeft = max(interval.end.timeIntervalSinceNow / (7 * 86_400), 1)
         let perWeek = (Double(target - done) / weeksLeft).formatted(.number.precision(.fractionLength(0...1)))
-        return pace + " " + String(localized: "Осталось \(target - done), примерно \(perWeek) в неделю.")
+        return pace + " " + String(localized: "Осталось \(target - done), примерно \(perWeek) в неделю.", bundle: AppLanguage.bundle, locale: AppLanguage.locale)
     }
 
     @ViewBuilder

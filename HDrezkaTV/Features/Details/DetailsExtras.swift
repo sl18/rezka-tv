@@ -51,15 +51,15 @@ struct SiteRatingRow: View {
 
     /// Russian has three plural forms and English two; the number is formatted separately, with grouping.
     private static func votesWord(_ count: Int) -> String {
-        guard Bundle.main.preferredLocalizations.first == "ru" else {
-            return count == 1 ? String(localized: "голос") : String(localized: "голосов")
+        guard AppLanguage.resolvedCode == "ru" else {
+            return count == 1 ? String(localized: "голос", bundle: AppLanguage.bundle, locale: AppLanguage.locale) : String(localized: "голосов", bundle: AppLanguage.bundle, locale: AppLanguage.locale)
         }
         let tens = count % 100, ones = count % 10
-        if (11...14).contains(tens) { return String(localized: "голосов") }
+        if (11...14).contains(tens) { return String(localized: "голосов", bundle: AppLanguage.bundle, locale: AppLanguage.locale) }
         switch ones {
-        case 1: return String(localized: "голос")
-        case 2...4: return String(localized: "голоса")
-        default: return String(localized: "голосов")
+        case 1: return String(localized: "голос", bundle: AppLanguage.bundle, locale: AppLanguage.locale)
+        case 2...4: return String(localized: "голоса", bundle: AppLanguage.bundle, locale: AppLanguage.locale)
+        default: return String(localized: "голосов", bundle: AppLanguage.bundle, locale: AppLanguage.locale)
         }
     }
 }

@@ -110,7 +110,7 @@ final class PhoneLoginServer: @unchecked Sendable {
 
     private func route(_ request: Request, on connection: NWConnection) {
         guard request.path == "/\(token)" else {
-            return send(Self.page(Self.messageCard(title: String(localized: "Ссылка устарела"), text: String(localized: "Откройте адрес, который сейчас показан на экране Apple TV."))),
+            return send(Self.page(Self.messageCard(title: String(localized: "Ссылка устарела", bundle: AppLanguage.bundle, locale: AppLanguage.locale), text: String(localized: "Откройте адрес, который сейчас показан на экране Apple TV.", bundle: AppLanguage.bundle, locale: AppLanguage.locale))),
                         status: "404 Not Found", on: connection)
         }
         guard request.method == "POST" else {
@@ -121,13 +121,13 @@ final class PhoneLoginServer: @unchecked Sendable {
         let email = form["email"]?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         let password = form["password"] ?? ""
         guard !email.isEmpty, !password.isEmpty else {
-            return send(Self.page(formHTML(error: String(localized: "Введите email и пароль."))), on: connection)
+            return send(Self.page(formHTML(error: String(localized: "Введите email и пароль.", bundle: AppLanguage.bundle, locale: AppLanguage.locale))), on: connection)
         }
 
         Task { @MainActor in
             let error = await self.onSubmit(email, password)
             let html = error.map { Self.page(self.formHTML(error: $0, email: email)) }
-                ?? Self.page(Self.messageCard(title: String(localized: "Готово ✓"), text: String(localized: "Вход выполнен, на телевизоре уже открывается главная. Эту страницу можно закрыть.")))
+                ?? Self.page(Self.messageCard(title: String(localized: "Готово ✓", bundle: AppLanguage.bundle, locale: AppLanguage.locale), text: String(localized: "Вход выполнен, на телевизоре уже открывается главная. Эту страницу можно закрыть.", bundle: AppLanguage.bundle, locale: AppLanguage.locale)))
             self.queue.async { self.send(html, on: connection) }
         }
     }
@@ -154,11 +154,11 @@ final class PhoneLoginServer: @unchecked Sendable {
     private func formHTML(error: String?, email: String = "") -> String {
         let site = Mirror.current.host() ?? "HDrezka"
         let errorBlock = error.map { "<div class=\"err\">\(Self.escape($0))</div>" } ?? ""
-        let waiting = Self.escape(String(localized: "Входим, подождите…"))
-        let title = Self.escape(String(localized: "Вход на Apple TV"))
-        let note = Self.escape(String(localized: "Логин и пароль от аккаунта HDrezka уйдут на телевизор по локальной сети, а с него на сайт \(site)."))
-        let passwordLabel = Self.escape(String(localized: "Пароль"))
-        let submit = Self.escape(String(localized: "Войти на телевизоре"))
+        let waiting = Self.escape(String(localized: "Входим, подождите…", bundle: AppLanguage.bundle, locale: AppLanguage.locale))
+        let title = Self.escape(String(localized: "Вход на Apple TV", bundle: AppLanguage.bundle, locale: AppLanguage.locale))
+        let note = Self.escape(String(localized: "Логин и пароль от аккаунта HDrezka уйдут на телевизор по локальной сети, а с него на сайт \(site).", bundle: AppLanguage.bundle, locale: AppLanguage.locale))
+        let passwordLabel = Self.escape(String(localized: "Пароль", bundle: AppLanguage.bundle, locale: AppLanguage.locale))
+        let submit = Self.escape(String(localized: "Войти на телевизоре", bundle: AppLanguage.bundle, locale: AppLanguage.locale))
         return """
         <form method="post" action="/\(token)" onsubmit="var b=this.querySelector('button');b.disabled=true;b.textContent='\(waiting)';">
           <h1>\(title)</h1>
@@ -178,8 +178,8 @@ final class PhoneLoginServer: @unchecked Sendable {
     }
 
     private static func page(_ content: String) -> String {
-        let language = Bundle.main.preferredLocalizations.first ?? "ru"
-        let title = escape(String(localized: "HDrezka TV: вход"))
+        let language = AppLanguage.resolvedCode
+        let title = escape(String(localized: "HDrezka TV: вход", bundle: AppLanguage.bundle, locale: AppLanguage.locale))
         return """
         <!doctype html>
         <html lang="\(language)"><head><meta charset="utf-8">

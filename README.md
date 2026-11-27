@@ -1,3 +1,13 @@
+> **Local fork · version 1.0.1**
+>
+> This is our independent local fork of [mrgsdev/HDRezka_Apple_TV](https://github.com/mrgsdev/HDRezka_Apple_TV).
+> Original authorship and MIT license are retained. This is not an upstream release.
+>
+> Local changes: fix stale episode-loading state when switching audio, distinguish premium previews from real short videos, preserve CDN URL query parameters, and replace the TV settings quality picker with an explicit selection screen.
+> App language can be selected in Settings → Language (System, English, Русский), applies immediately, and persists across launches. Native tvOS controls follow the system language.
+> Updates in the sidebar shows the site's dated series updates, including season, episode and audio track. Select a row to open the title details. The feed reloads from the current mirror when Updates opens. The Only Important filter includes titles from Continue Watching or any bookmark folder and remembers its state.
+> The original project's description and installation instructions follow below.
+
 <p align="center">
   <img src="docs/screenshots/banner.jpg" alt="REZKA" width="100%">
 </p>

@@ -19,7 +19,8 @@ enum AchievementBanner {
               let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first
         else { return }
         let achievement = queue.removeFirst()
-        let host = UIHostingController(rootView: AchievementBannerView(achievement: achievement))
+        let host = UIHostingController(rootView: AchievementBannerView(achievement: achievement)
+            .environment(\.locale, AppLanguage.locale))
         host.view.backgroundColor = .clear
         let window = UIWindow(windowScene: scene)
         window.windowLevel = .alert + 1

@@ -11,11 +11,11 @@ enum CatalogSection: String, CaseIterable, Identifiable, Hashable {
 
     var title: String {
         switch self {
-        case .films: String(localized: "Фильмы")
-        case .series: String(localized: "Сериалы")
-        case .cartoons: String(localized: "Мультфильмы")
-        case .animation: String(localized: "Аниме")
-        case .show: String(localized: "Передачи и шоу")
+        case .films: String(localized: "Фильмы", bundle: AppLanguage.bundle, locale: AppLanguage.locale)
+        case .series: String(localized: "Сериалы", bundle: AppLanguage.bundle, locale: AppLanguage.locale)
+        case .cartoons: String(localized: "Мультфильмы", bundle: AppLanguage.bundle, locale: AppLanguage.locale)
+        case .animation: String(localized: "Аниме", bundle: AppLanguage.bundle, locale: AppLanguage.locale)
+        case .show: String(localized: "Передачи и шоу", bundle: AppLanguage.bundle, locale: AppLanguage.locale)
         }
     }
 
@@ -47,10 +47,10 @@ enum CatalogFilter: String, CaseIterable, Identifiable, Hashable {
 
     var title: String {
         switch self {
-        case .last: String(localized: "Последние")
-        case .popular: String(localized: "Популярные")
-        case .watching: String(localized: "Сейчас смотрят")
-        case .soon: String(localized: "В ожидании")
+        case .last: String(localized: "Последние", bundle: AppLanguage.bundle, locale: AppLanguage.locale)
+        case .popular: String(localized: "Популярные", bundle: AppLanguage.bundle, locale: AppLanguage.locale)
+        case .watching: String(localized: "Сейчас смотрят", bundle: AppLanguage.bundle, locale: AppLanguage.locale)
+        case .soon: String(localized: "В ожидании", bundle: AppLanguage.bundle, locale: AppLanguage.locale)
         }
     }
 }
@@ -108,6 +108,13 @@ final class RezkaClient {
     func logout() async {
         _ = try? await string(url("logout/"))
         CookieVault.clear()
+    }
+
+    /// The dated series-update feed in the home page's sidebar, using the current account session.
+    func seriesUpdates() async throws -> [SeriesUpdateDay] {
+        let doc = try await document(url(""))
+        try Task.checkCancellation()
+        return try RezkaParser.seriesUpdates(in: doc, base: baseURL)
     }
 
     // MARK: Listings
@@ -186,7 +193,7 @@ final class RezkaClient {
     func createBookmarkFolder(name: String) async throws -> BookmarkFolder {
         let json = try await favorites(["name": name, "action": "add_cat"], fallback: "Не удалось создать папку.")
         let id = (json["id"] as? Int).map(String.init) ?? (json["id"] as? String) ?? ""
-        guard !id.isEmpty, id != "0" else { throw RezkaError.parsing(String(localized: "id новой папки")) }
+        guard !id.isEmpty, id != "0" else { throw RezkaError.parsing(String(localized: "id новой папки", bundle: AppLanguage.bundle, locale: AppLanguage.locale)) }
         return BookmarkFolder(id: id, name: (json["name"] as? String)?.nonEmpty ?? name, count: 0)
     }
 
@@ -242,7 +249,7 @@ final class RezkaClient {
         let data = try await perform(request)
         guard let json = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else {
             if String(decoding: data, as: UTF8.self).contains("loginForm") { throw RezkaError.loginRequired }
-            throw RezkaError.parsing(String(localized: "отзывы"))
+            throw RezkaError.parsing(String(localized: "отзывы", bundle: AppLanguage.bundle, locale: AppLanguage.locale))
         }
         let comments = try RezkaParser.comments(in: SwiftSoup.parseBodyFragment(json["comments"] as? String ?? ""))
         let navigator = try SwiftSoup.parseBodyFragment(json["navigation"] as? String ?? "")
@@ -296,7 +303,7 @@ final class RezkaClient {
         let json = try await postJSON("ajax/get_cdn_series/", form: form)
         guard json["success"] as? Bool == true else { throw siteError(json, fallback: "Не удалось получить ссылку на видео.") }
         guard let encoded = json["url"] as? String, !encoded.isEmpty else { throw RezkaError.noStreams }
-        guard let decoded = StreamDecoder.decode(encoded) else { throw RezkaError.parsing(String(localized: "ссылка на видео")) }
+        guard let decoded = StreamDecoder.decode(encoded) else { throw RezkaError.parsing(String(localized: "ссылка на видео", bundle: AppLanguage.bundle, locale: AppLanguage.locale)) }
 
         let qualities = StreamDecoder.qualities(from: decoded)
         guard !qualities.isEmpty else { throw RezkaError.noStreams }
@@ -356,7 +363,7 @@ final class RezkaClient {
         let data = try await perform(request, retryingTimeout: false)
         guard let json = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else {
             if String(decoding: data, as: UTF8.self).contains("loginForm") { throw RezkaError.loginRequired }
-            throw RezkaError.parsing(String(localized: "оценка"))
+            throw RezkaError.parsing(String(localized: "оценка", bundle: AppLanguage.bundle, locale: AppLanguage.locale))
         }
         guard json["success"] as? Bool == true else {
             throw siteError(json, fallback: "Сайт не принял оценку. Возможно, вы уже оценивали этот тайтл.")
@@ -381,7 +388,7 @@ final class RezkaClient {
         let data = try await perform(request, retryingTimeout: false)
         guard let json = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else {
             if String(decoding: data, as: UTF8.self).contains("loginForm") { throw RezkaError.loginRequired }
-            throw RezkaError.parsing(String(localized: "лайк"))
+            throw RezkaError.parsing(String(localized: "лайк", bundle: AppLanguage.bundle, locale: AppLanguage.locale))
         }
         guard json["success"] as? Bool == true, let likes = (json["count"] as? NSNumber)?.intValue else {
             throw siteError(json, fallback: "Сайт не принял лайк.")
@@ -501,7 +508,7 @@ final class RezkaClient {
         let data = try await post(path, form: form, timestamped: timestamped)
         guard let json = (try? JSONSerialization.jsonObject(with: data, options: .fragmentsAllowed)) as? [String: Any] else {
             if String(decoding: data, as: UTF8.self).contains("loginForm") { throw RezkaError.loginRequired }
-            throw RezkaError.parsing(String(localized: "JSON \(path)"))
+            throw RezkaError.parsing(String(localized: "JSON \(path)", bundle: AppLanguage.bundle, locale: AppLanguage.locale))
         }
         return json
     }
@@ -518,7 +525,7 @@ final class RezkaClient {
             .replacingOccurrences(of: "<[^>]+>", with: " ", options: .regularExpression)
             .trimmingCharacters(in: .whitespacesAndNewlines)
         if let message, message.localizedCaseInsensitiveContains("авториз") { return .loginRequired }
-        return .site(message?.nonEmpty ?? String(localized: fallback))
+        return .site(message?.nonEmpty ?? String(localized: fallback, bundle: AppLanguage.bundle, locale: AppLanguage.locale))
     }
 
     private static func formEncode(_ form: [String: String]) -> String {

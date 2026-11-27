@@ -33,15 +33,15 @@ final class HomeModel {
         }
     }
 
-    nonisolated static let continueTitle = String(localized: "Продолжить просмотр")
+    nonisolated static var continueTitle: String { String(localized: "Продолжить просмотр", bundle: AppLanguage.bundle, locale: AppLanguage.locale) }
     private static let sources: [(String, Source)] = [
-        (String(localized: "Новые фильмы, сериалы, мультфильмы и аниме"), .newest),
-        (String(localized: "Новинки"), .catalog(nil, .last)),
-        (String(localized: "Популярные фильмы"), .catalog(.films, .popular)),
-        (String(localized: "Популярные сериалы"), .catalog(.series, .popular)),
-        (String(localized: "Сейчас смотрят"), .catalog(.films, .watching)),
-        (String(localized: "Мультфильмы"), .catalog(.cartoons, .popular)),
-        (String(localized: "Аниме"), .catalog(.animation, .popular)),
+        (String(localized: "Новые фильмы, сериалы, мультфильмы и аниме", bundle: AppLanguage.bundle, locale: AppLanguage.locale), .newest),
+        (String(localized: "Новинки", bundle: AppLanguage.bundle, locale: AppLanguage.locale), .catalog(nil, .last)),
+        (String(localized: "Популярные фильмы", bundle: AppLanguage.bundle, locale: AppLanguage.locale), .catalog(.films, .popular)),
+        (String(localized: "Популярные сериалы", bundle: AppLanguage.bundle, locale: AppLanguage.locale), .catalog(.series, .popular)),
+        (String(localized: "Сейчас смотрят", bundle: AppLanguage.bundle, locale: AppLanguage.locale), .catalog(.films, .watching)),
+        (String(localized: "Мультфильмы", bundle: AppLanguage.bundle, locale: AppLanguage.locale), .catalog(.cartoons, .popular)),
+        (String(localized: "Аниме", bundle: AppLanguage.bundle, locale: AppLanguage.locale), .catalog(.animation, .popular)),
     ]
 
     func loadIfNeeded() async {
@@ -139,7 +139,7 @@ struct HomeView: View {
                 ForEach(model.shelves) { shelf in
                     if shelf.isContinue {
                         MediaRow(title: shelf.title, items: shelf.items) { item in
-                            [CardAction(title: String(localized: "Убрать из «Продолжить просмотр»"), systemImage: "trash", isDestructive: true) {
+                            [CardAction(title: String(localized: "Убрать из «Продолжить просмотр»", bundle: AppLanguage.bundle, locale: AppLanguage.locale), systemImage: "trash", isDestructive: true) {
                                 Task { await model.removeFromContinue(item) }
                             }]
                         }

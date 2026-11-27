@@ -14,7 +14,7 @@ struct ParentalSection: View {
                     .foregroundStyle(.orange)
                 Button("Повторить", action: parental.load)
             } else if let limit = parental.limit {
-                LabeledContent("Возраст", value: String(localized: "до \(limit.title)"))
+                LabeledContent("Возраст", value: String(localized: "до \(limit.title)", bundle: AppLanguage.bundle, locale: AppLanguage.locale))
                 Button("Изменить или выключить…") { sheet = .manage }
             } else {
                 Button("Включить детский режим…") { sheet = .setup }
@@ -197,7 +197,7 @@ struct ParentalSheet: View {
     private func savePIN(_ first: String, _ second: String) {
         guard first == second else {
             go(.newPIN)
-            message = String(localized: "PIN-коды не совпадают. Придумайте PIN-код заново.")
+            message = String(localized: "PIN-коды не совпадают. Придумайте PIN-код заново.", bundle: AppLanguage.bundle, locale: AppLanguage.locale)
             return
         }
         let recovery = parental.limit == nil ? parental.enable(limit: level, pin: first) : parental.resetPIN(to: first)
@@ -209,10 +209,10 @@ struct ParentalSheet: View {
         case .ok:
             go(next)
         case .wrong:
-            message = String(localized: "Неверно. Попробуйте ещё раз.")
+            message = String(localized: "Неверно. Попробуйте ещё раз.", bundle: AppLanguage.bundle, locale: AppLanguage.locale)
         case let .locked(until):
             let minutes = max(1, Int(until.timeIntervalSinceNow / 60 + 0.99))
-            message = String(localized: "Слишком много неверных попыток. Попробуйте через \(minutes) мин.")
+            message = String(localized: "Слишком много неверных попыток. Попробуйте через \(minutes) мин.", bundle: AppLanguage.bundle, locale: AppLanguage.locale)
         }
     }
 }

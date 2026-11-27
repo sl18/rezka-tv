@@ -50,9 +50,9 @@ struct PassportStamp: Identifiable {
     /// The country, its titles and what the next level takes.
     var hint: String {
         switch level {
-        case .stamp: String(localized: "\(country) · тайтлов: \(titles) · до визы ещё \(Self.visaAt - titles)")
-        case .visa: String(localized: "\(country) · тайтлов: \(titles) · до вида на жительство ещё \(Self.residenceAt - titles)")
-        case .residence: String(localized: "\(country) · тайтлов: \(titles) · вид на жительство")
+        case .stamp: String(localized: "\(country) · тайтлов: \(titles) · до визы ещё \(Self.visaAt - titles)", bundle: AppLanguage.bundle, locale: AppLanguage.locale)
+        case .visa: String(localized: "\(country) · тайтлов: \(titles) · до вида на жительство ещё \(Self.residenceAt - titles)", bundle: AppLanguage.bundle, locale: AppLanguage.locale)
+        case .residence: String(localized: "\(country) · тайтлов: \(titles) · вид на жительство", bundle: AppLanguage.bundle, locale: AppLanguage.locale)
         }
     }
 }

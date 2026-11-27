@@ -3,6 +3,8 @@ import SwiftUI
 @main
 struct HDrezkaTVApp: App {
     @Environment(\.scenePhase) private var scenePhase
+    @AppStorage(AppLanguage.storageKey) private var language = AppLanguage.system.rawValue
+    @State private var selectedTab = "home"
 
     init() {
         URLCache.shared = URLCache(memoryCapacity: 80 * 1024 * 1024, diskCapacity: 400 * 1024 * 1024)
@@ -10,7 +12,9 @@ struct HDrezkaTVApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootView()
+            RootView(selectedTab: $selectedTab)
+                .id(language)
+                .environment(\.locale, AppLanguage.locale)
                 .environment(AuthSession.shared)
                 .environment(WatchProgressStore.shared)
         }
@@ -25,11 +29,12 @@ struct HDrezkaTVApp: App {
 }
 
 struct RootView: View {
+    @Binding var selectedTab: String
     @Environment(AuthSession.self) private var auth
 
     var body: some View {
         if auth.isLoggedIn {
-            MainTabView()
+            MainTabView(selectedTab: $selectedTab)
                 .task { AchievementTracker.shared.start() }
         } else {
             LoginView()
@@ -38,35 +43,39 @@ struct RootView: View {
 }
 
 struct MainTabView: View {
+    @Binding var selectedTab: String
     @AppStorage("onboardingSeen") private var onboardingSeen = false
     @State private var showsTour = false
 
     var body: some View {
-        TabView {
-            Tab("Главная", systemImage: "house") {
+        TabView(selection: $selectedTab) {
+            Tab("Главная", systemImage: "house", value: "home") {
                 NavigationStack { HomeView().mediaDestinations() }
             }
-            Tab(role: .search) {
+            Tab("Updates", systemImage: "clock.arrow.circlepath", value: "updates") {
+                NavigationStack { UpdatesView().mediaDestinations() }
+            }
+            Tab(value: "search", role: .search) {
                 NavigationStack { SearchView().mediaDestinations() }
             }
-            Tab("Что посмотреть?", systemImage: "dice") {
+            Tab("Что посмотреть?", systemImage: "dice", value: "roulette") {
                 NavigationStack { RouletteView().mediaDestinations() }
             }
             ForEach(CatalogSection.allCases) { section in
-                Tab(section.title, systemImage: section.systemImage) {
+                Tab(section.title, systemImage: section.systemImage, value: "catalog-" + section.id) {
                     NavigationStack { CatalogView(section: section).mediaDestinations() }
                 }
             }
-            Tab("Подборки", systemImage: "square.stack") {
+            Tab("Подборки", systemImage: "square.stack", value: "collections") {
                 NavigationStack { CollectionsView().mediaDestinations() }
             }
-            Tab("Закладки", systemImage: "bookmark") {
+            Tab("Закладки", systemImage: "bookmark", value: "bookmarks") {
                 NavigationStack { BookmarksView().mediaDestinations() }
             }
-            Tab("Итоги", systemImage: "chart.bar.fill") {
+            Tab("Итоги", systemImage: "chart.bar.fill", value: "stats") {
                 NavigationStack { StatsView().mediaDestinations() }
             }
-            Tab("Настройки", systemImage: "gearshape") {
+            Tab("Настройки", systemImage: "gearshape", value: "settings") {
                 NavigationStack { SettingsView() }
             }
         }

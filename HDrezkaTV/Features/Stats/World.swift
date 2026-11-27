@@ -66,16 +66,18 @@ enum World {
         ]),
     ]
 
-    static let continents: [Continent] = table.map { id, countries in
-        let name = switch id {
-        case "europe": String(localized: "Европа")
-        case "asia": String(localized: "Азия")
-        case "africa": String(localized: "Африка")
-        case "north-america": String(localized: "Северная Америка")
-        case "south-america": String(localized: "Южная Америка")
-        default: String(localized: "Океания")
+    static var continents: [Continent] {
+        table.map { id, countries in
+            let name = switch id {
+            case "europe": String(localized: "Европа", bundle: AppLanguage.bundle, locale: AppLanguage.locale)
+            case "asia": String(localized: "Азия", bundle: AppLanguage.bundle, locale: AppLanguage.locale)
+            case "africa": String(localized: "Африка", bundle: AppLanguage.bundle, locale: AppLanguage.locale)
+            case "north-america": String(localized: "Северная Америка", bundle: AppLanguage.bundle, locale: AppLanguage.locale)
+            case "south-america": String(localized: "Южная Америка", bundle: AppLanguage.bundle, locale: AppLanguage.locale)
+            default: String(localized: "Океания", bundle: AppLanguage.bundle, locale: AppLanguage.locale)
+            }
+            return Continent(id: id, name: name, countries: countries.map(\.0))
         }
-        return Continent(id: id, name: name, countries: countries.map(\.0))
     }
 
     private static let codes: [String: String] = Dictionary(

@@ -251,8 +251,8 @@ final class RouletteModel {
         guard !found.isEmpty else {
             if ParentalControl.shared.isOn { throw EmptyForAge() }
             throw RezkaError.site(minIMDb == nil
-                ? String(localized: "Под эти фильтры ничего не нашлось. Попробуйте расширить годы или выбрать другие жанры.")
-                : String(localized: "Под эти фильтры ничего не нашлось. Попробуйте рейтинг IMDb пониже, другие годы или жанры."))
+                ? String(localized: "Под эти фильтры ничего не нашлось. Попробуйте расширить годы или выбрать другие жанры.", bundle: AppLanguage.bundle, locale: AppLanguage.locale)
+                : String(localized: "Под эти фильтры ничего не нашлось. Попробуйте рейтинг IMDb пониже, другие годы или жанры.", bundle: AppLanguage.bundle, locale: AppLanguage.locale))
         }
         return found.shuffled()
     }

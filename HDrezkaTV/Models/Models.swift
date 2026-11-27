@@ -14,11 +14,11 @@ enum MediaKind: String, Codable, Hashable {
 
     var title: String? {
         switch self {
-        case .film: String(localized: "Фильм")
-        case .series: String(localized: "Сериал")
-        case .cartoon: String(localized: "Мультфильм")
-        case .anime: String(localized: "Аниме")
-        case .show: String(localized: "Передача")
+        case .film: String(localized: "Фильм", bundle: AppLanguage.bundle, locale: AppLanguage.locale)
+        case .series: String(localized: "Сериал", bundle: AppLanguage.bundle, locale: AppLanguage.locale)
+        case .cartoon: String(localized: "Мультфильм", bundle: AppLanguage.bundle, locale: AppLanguage.locale)
+        case .anime: String(localized: "Аниме", bundle: AppLanguage.bundle, locale: AppLanguage.locale)
+        case .show: String(localized: "Передача", bundle: AppLanguage.bundle, locale: AppLanguage.locale)
         case .unknown: nil
         }
     }
@@ -50,7 +50,7 @@ struct Listing: Identifiable, Hashable {
 
     var id: String { path }
 
-    static let announcements = Listing(title: String(localized: "Анонсы"), path: "announce/", isSortable: false)
+    static var announcements: Listing { Listing(title: String(localized: "Анонсы", bundle: AppLanguage.bundle, locale: AppLanguage.locale), path: "announce/", isSortable: false) }
 
     /// A country's titles. The site takes a space in the name only as "+": with "%20" it answers 403.
     static func country(_ name: String) -> Listing {

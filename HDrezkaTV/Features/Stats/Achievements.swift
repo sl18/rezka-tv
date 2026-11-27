@@ -7,16 +7,16 @@ struct Achievement: Identifiable {
 
         var title: String {
             switch self {
-            case .start: String(localized: "Первые шаги")
-            case .time: String(localized: "Часы у экрана")
-            case .films: String(localized: "Фильмы")
-            case .series: String(localized: "Сериалы")
-            case .habits: String(localized: "Привычки")
-            case .genres: String(localized: "Жанры")
-            case .dubs: String(localized: "Озвучки")
-            case .world: String(localized: "Страны и эпохи")
-            case .roulette: String(localized: "Что посмотреть?")
-            case .goal: String(localized: "Цели и франшизы")
+            case .start: String(localized: "Первые шаги", bundle: AppLanguage.bundle, locale: AppLanguage.locale)
+            case .time: String(localized: "Часы у экрана", bundle: AppLanguage.bundle, locale: AppLanguage.locale)
+            case .films: String(localized: "Фильмы", bundle: AppLanguage.bundle, locale: AppLanguage.locale)
+            case .series: String(localized: "Сериалы", bundle: AppLanguage.bundle, locale: AppLanguage.locale)
+            case .habits: String(localized: "Привычки", bundle: AppLanguage.bundle, locale: AppLanguage.locale)
+            case .genres: String(localized: "Жанры", bundle: AppLanguage.bundle, locale: AppLanguage.locale)
+            case .dubs: String(localized: "Озвучки", bundle: AppLanguage.bundle, locale: AppLanguage.locale)
+            case .world: String(localized: "Страны и эпохи", bundle: AppLanguage.bundle, locale: AppLanguage.locale)
+            case .roulette: String(localized: "Что посмотреть?", bundle: AppLanguage.bundle, locale: AppLanguage.locale)
+            case .goal: String(localized: "Цели и франшизы", bundle: AppLanguage.bundle, locale: AppLanguage.locale)
             }
         }
     }
@@ -28,151 +28,165 @@ struct Achievement: Identifiable {
     let detail: String
     let medal: Medal
 
-    static let all: [Achievement] = [
+    private static var cachedLanguage: String?
+    private static var cachedAchievements: [Achievement] = []
+
+    static var all: [Achievement] {
+        let language = AppLanguage.resolvedCode
+        if cachedLanguage != language {
+            cachedAchievements = makeAll()
+            cachedLanguage = language
+        }
+        return cachedAchievements
+    }
+
+    private static func makeAll() -> [Achievement] {
+        [
         // Первые шаги
-        Achievement(id: "premiere", category: .start, title: String(localized: "Премьера"), detail: String(localized: "Досмотрите первый фильм до конца."),
+        Achievement(id: "premiere", category: .start, title: String(localized: "Премьера", bundle: AppLanguage.bundle, locale: AppLanguage.locale), detail: String(localized: "Досмотрите первый фильм до конца.", bundle: AppLanguage.bundle, locale: AppLanguage.locale),
                     medal: Medal(.circle, .gold, .red, "popcorn.fill")),
-        Achievement(id: "pilot", category: .start, title: String(localized: "Пилотная серия"), detail: String(localized: "Посмотрите первую серию сериала."),
+        Achievement(id: "pilot", category: .start, title: String(localized: "Пилотная серия", bundle: AppLanguage.bundle, locale: AppLanguage.locale), detail: String(localized: "Посмотрите первую серию сериала.", bundle: AppLanguage.bundle, locale: AppLanguage.locale),
                     medal: Medal(.circle, .silver, .blue, "tv.fill")),
-        Achievement(id: "first-hour", category: .start, title: String(localized: "Первый час"), detail: String(localized: "Наберите первый час просмотра."),
+        Achievement(id: "first-hour", category: .start, title: String(localized: "Первый час", bundle: AppLanguage.bundle, locale: AppLanguage.locale), detail: String(localized: "Наберите первый час просмотра.", bundle: AppLanguage.bundle, locale: AppLanguage.locale),
                     medal: Medal(.circle, .bronze, .sky, "clock.fill")),
-        Achievement(id: "season", category: .start, title: String(localized: "Сезон закрыт"), detail: String(localized: "Досмотрите целый сезон сериала."),
+        Achievement(id: "season", category: .start, title: String(localized: "Сезон закрыт", bundle: AppLanguage.bundle, locale: AppLanguage.locale), detail: String(localized: "Досмотрите целый сезон сериала.", bundle: AppLanguage.bundle, locale: AppLanguage.locale),
                     medal: Medal(.circle, .gold, .green, "rectangle.stack.fill")),
-        Achievement(id: "collector", category: .start, title: String(localized: "Коллекционер"), detail: String(localized: "Добавьте 10 тайтлов в закладки."),
+        Achievement(id: "collector", category: .start, title: String(localized: "Коллекционер", bundle: AppLanguage.bundle, locale: AppLanguage.locale), detail: String(localized: "Добавьте 10 тайтлов в закладки.", bundle: AppLanguage.bundle, locale: AppLanguage.locale),
                     medal: Medal(.circle, .rose, .purple, "bookmark.fill")),
-        Achievement(id: "critic", category: .start, title: String(localized: "Своё мнение"), detail: String(localized: "Оцените тайтл звёздами на сайте."),
+        Achievement(id: "critic", category: .start, title: String(localized: "Своё мнение", bundle: AppLanguage.bundle, locale: AppLanguage.locale), detail: String(localized: "Оцените тайтл звёздами на сайте.", bundle: AppLanguage.bundle, locale: AppLanguage.locale),
                     medal: Medal(.circle, .platinum, .sky, "star.leadinghalf.filled")),
 
         // Часы у экрана
-        Achievement(id: "hours-10", category: .time, title: String(localized: "Вечер кино"), detail: String(localized: "10 часов просмотра."),
+        Achievement(id: "hours-10", category: .time, title: String(localized: "Вечер кино", bundle: AppLanguage.bundle, locale: AppLanguage.locale), detail: String(localized: "10 часов просмотра.", bundle: AppLanguage.bundle, locale: AppLanguage.locale),
                     medal: Medal(.hexagon, .bronze, .sky, "clock.fill", number: "10")),
-        Achievement(id: "hours-50", category: .time, title: String(localized: "Киноман"), detail: String(localized: "50 часов просмотра."),
+        Achievement(id: "hours-50", category: .time, title: String(localized: "Киноман", bundle: AppLanguage.bundle, locale: AppLanguage.locale), detail: String(localized: "50 часов просмотра.", bundle: AppLanguage.bundle, locale: AppLanguage.locale),
                     medal: Medal(.hexagon, .silver, .blue, "clock.fill", number: "50")),
-        Achievement(id: "hours-100", category: .time, title: String(localized: "Сотня часов"), detail: String(localized: "100 часов просмотра."),
+        Achievement(id: "hours-100", category: .time, title: String(localized: "Сотня часов", bundle: AppLanguage.bundle, locale: AppLanguage.locale), detail: String(localized: "100 часов просмотра.", bundle: AppLanguage.bundle, locale: AppLanguage.locale),
                     medal: Medal(.hexagon, .gold, .navy, "clock.fill", number: "100")),
-        Achievement(id: "hours-250", category: .time, title: String(localized: "Четверть тысячи"), detail: String(localized: "250 часов просмотра."),
+        Achievement(id: "hours-250", category: .time, title: String(localized: "Четверть тысячи", bundle: AppLanguage.bundle, locale: AppLanguage.locale), detail: String(localized: "250 часов просмотра.", bundle: AppLanguage.bundle, locale: AppLanguage.locale),
                     medal: Medal(.hexagon, .rose, .purple, "clock.fill", number: "250")),
-        Achievement(id: "hours-500", category: .time, title: String(localized: "Полтысячи"), detail: String(localized: "500 часов просмотра."),
+        Achievement(id: "hours-500", category: .time, title: String(localized: "Полтысячи", bundle: AppLanguage.bundle, locale: AppLanguage.locale), detail: String(localized: "500 часов просмотра.", bundle: AppLanguage.bundle, locale: AppLanguage.locale),
                     medal: Medal(.hexagon, .platinum, .wine, "clock.fill", number: "500")),
-        Achievement(id: "hours-1000", category: .time, title: String(localized: "Тысяча часов"), detail: String(localized: "1000 часов просмотра. Это почти 42 дня без перерыва."),
+        Achievement(id: "hours-1000", category: .time, title: String(localized: "Тысяча часов", bundle: AppLanguage.bundle, locale: AppLanguage.locale), detail: String(localized: "1000 часов просмотра. Это почти 42 дня без перерыва.", bundle: AppLanguage.bundle, locale: AppLanguage.locale),
                     medal: Medal(.hexagon, .gold, .graphite, "clock.fill", number: "1000")),
 
         // Фильмы
-        Achievement(id: "films-10", category: .films, title: String(localized: "Десятка"), detail: String(localized: "Досмотрите 10 фильмов."),
+        Achievement(id: "films-10", category: .films, title: String(localized: "Десятка", bundle: AppLanguage.bundle, locale: AppLanguage.locale), detail: String(localized: "Досмотрите 10 фильмов.", bundle: AppLanguage.bundle, locale: AppLanguage.locale),
                     medal: Medal(.octagon, .bronze, .navy, "film.fill", number: "10")),
-        Achievement(id: "films-25", category: .films, title: String(localized: "25-й кадр"), detail: String(localized: "Досмотрите 25 фильмов."),
+        Achievement(id: "films-25", category: .films, title: String(localized: "25-й кадр", bundle: AppLanguage.bundle, locale: AppLanguage.locale), detail: String(localized: "Досмотрите 25 фильмов.", bundle: AppLanguage.bundle, locale: AppLanguage.locale),
                     medal: Medal(.octagon, .copper, .red, "film.fill", number: "25")),
-        Achievement(id: "films-50", category: .films, title: String(localized: "Полсотни"), detail: String(localized: "Досмотрите 50 фильмов."),
+        Achievement(id: "films-50", category: .films, title: String(localized: "Полсотни", bundle: AppLanguage.bundle, locale: AppLanguage.locale), detail: String(localized: "Досмотрите 50 фильмов.", bundle: AppLanguage.bundle, locale: AppLanguage.locale),
                     medal: Medal(.octagon, .silver, .teal, "film.fill", number: "50")),
-        Achievement(id: "films-100", category: .films, title: String(localized: "Сотня"), detail: String(localized: "Досмотрите 100 фильмов."),
+        Achievement(id: "films-100", category: .films, title: String(localized: "Сотня", bundle: AppLanguage.bundle, locale: AppLanguage.locale), detail: String(localized: "Досмотрите 100 фильмов.", bundle: AppLanguage.bundle, locale: AppLanguage.locale),
                     medal: Medal(.octagon, .gold, .blue, "film.fill", number: "100")),
-        Achievement(id: "films-250", category: .films, title: String(localized: "Синефил"), detail: String(localized: "Досмотрите 250 фильмов."),
+        Achievement(id: "films-250", category: .films, title: String(localized: "Синефил", bundle: AppLanguage.bundle, locale: AppLanguage.locale), detail: String(localized: "Досмотрите 250 фильмов.", bundle: AppLanguage.bundle, locale: AppLanguage.locale),
                     medal: Medal(.octagon, .platinum, .wine, "film.fill", number: "250")),
 
         // Сериалы
-        Achievement(id: "hooked", category: .series, title: String(localized: "Затянуло"), detail: String(localized: "3 серии одного сериала за день."),
+        Achievement(id: "hooked", category: .series, title: String(localized: "Затянуло", bundle: AppLanguage.bundle, locale: AppLanguage.locale), detail: String(localized: "3 серии одного сериала за день.", bundle: AppLanguage.bundle, locale: AppLanguage.locale),
                     medal: Medal(.shield, .silver, .teal, "fish.fill")),
-        Achievement(id: "marathon", category: .series, title: String(localized: "Марафонец"), detail: String(localized: "10 серий за один день."),
+        Achievement(id: "marathon", category: .series, title: String(localized: "Марафонец", bundle: AppLanguage.bundle, locale: AppLanguage.locale), detail: String(localized: "10 серий за один день.", bundle: AppLanguage.bundle, locale: AppLanguage.locale),
                     medal: Medal(.shield, .gold, .orange, "figure.run")),
-        Achievement(id: "finale", category: .series, title: String(localized: "Финал"), detail: String(localized: "Досмотрите сериал до последней серии."),
+        Achievement(id: "finale", category: .series, title: String(localized: "Финал", bundle: AppLanguage.bundle, locale: AppLanguage.locale), detail: String(localized: "Досмотрите сериал до последней серии.", bundle: AppLanguage.bundle, locale: AppLanguage.locale),
                     medal: Medal(.shield, .platinum, .graphite, "flag.checkered")),
-        Achievement(id: "episodes-100", category: .series, title: String(localized: "Сто серий"), detail: String(localized: "Посмотрите 100 серий."),
+        Achievement(id: "episodes-100", category: .series, title: String(localized: "Сто серий", bundle: AppLanguage.bundle, locale: AppLanguage.locale), detail: String(localized: "Посмотрите 100 серий.", bundle: AppLanguage.bundle, locale: AppLanguage.locale),
                     medal: Medal(.shield, .bronze, .blue, "tv.fill", number: "100")),
-        Achievement(id: "episodes-500", category: .series, title: String(localized: "Пятьсот серий"), detail: String(localized: "Посмотрите 500 серий."),
+        Achievement(id: "episodes-500", category: .series, title: String(localized: "Пятьсот серий", bundle: AppLanguage.bundle, locale: AppLanguage.locale), detail: String(localized: "Посмотрите 500 серий.", bundle: AppLanguage.bundle, locale: AppLanguage.locale),
                     medal: Medal(.shield, .gold, .purple, "tv.fill", number: "500")),
-        Achievement(id: "long-run", category: .series, title: String(localized: "Долгострой"), detail: String(localized: "Досмотрите сериал, в котором 10 сезонов и больше."),
+        Achievement(id: "long-run", category: .series, title: String(localized: "Долгострой", bundle: AppLanguage.bundle, locale: AppLanguage.locale), detail: String(localized: "Досмотрите сериал, в котором 10 сезонов и больше.", bundle: AppLanguage.bundle, locale: AppLanguage.locale),
                     medal: Medal(.shield, .copper, .green, "hourglass")),
-        Achievement(id: "same-day", category: .series, title: String(localized: "В день выхода"), detail: String(localized: "Посмотрите новую серию в день, когда она вышла."),
+        Achievement(id: "same-day", category: .series, title: String(localized: "В день выхода", bundle: AppLanguage.bundle, locale: AppLanguage.locale), detail: String(localized: "Посмотрите новую серию в день, когда она вышла.", bundle: AppLanguage.bundle, locale: AppLanguage.locale),
                     medal: Medal(.shield, .rose, .pink, "bell.badge.fill")),
 
         // Привычки
-        Achievement(id: "week-streak", category: .habits, title: String(localized: "Неделя кино"), detail: String(localized: "Смотрите 7 дней подряд."),
+        Achievement(id: "week-streak", category: .habits, title: String(localized: "Неделя кино", bundle: AppLanguage.bundle, locale: AppLanguage.locale), detail: String(localized: "Смотрите 7 дней подряд.", bundle: AppLanguage.bundle, locale: AppLanguage.locale),
                     medal: Medal(.rosette, .bronze, .teal, "flame.fill", number: "7")),
-        Achievement(id: "month-streak", category: .habits, title: String(localized: "Месяц кино"), detail: String(localized: "Смотрите 30 дней подряд."),
+        Achievement(id: "month-streak", category: .habits, title: String(localized: "Месяц кино", bundle: AppLanguage.bundle, locale: AppLanguage.locale), detail: String(localized: "Смотрите 30 дней подряд.", bundle: AppLanguage.bundle, locale: AppLanguage.locale),
                     medal: Medal(.rosette, .gold, .red, "flame.fill", number: "30")),
-        Achievement(id: "weekend", category: .habits, title: String(localized: "Выходные дома"), detail: String(localized: "Больше 5 часов за одни выходные."),
+        Achievement(id: "weekend", category: .habits, title: String(localized: "Выходные дома", bundle: AppLanguage.bundle, locale: AppLanguage.locale), detail: String(localized: "Больше 5 часов за одни выходные.", bundle: AppLanguage.bundle, locale: AppLanguage.locale),
                     medal: Medal(.rosette, .silver, .lime, "sofa.fill")),
-        Achievement(id: "night-owl", category: .habits, title: String(localized: "Сова"), detail: String(localized: "Досмотрите фильм после трёх часов ночи."),
+        Achievement(id: "night-owl", category: .habits, title: String(localized: "Сова", bundle: AppLanguage.bundle, locale: AppLanguage.locale), detail: String(localized: "Досмотрите фильм после трёх часов ночи.", bundle: AppLanguage.bundle, locale: AppLanguage.locale),
                     medal: Medal(.rosette, .platinum, .navy, "moon.stars.fill")),
-        Achievement(id: "early-bird", category: .habits, title: String(localized: "Жаворонок"), detail: String(localized: "Начните смотреть до семи утра."),
+        Achievement(id: "early-bird", category: .habits, title: String(localized: "Жаворонок", bundle: AppLanguage.bundle, locale: AppLanguage.locale), detail: String(localized: "Начните смотреть до семи утра.", bundle: AppLanguage.bundle, locale: AppLanguage.locale),
                     medal: Medal(.rosette, .gold, .sky, "sunrise.fill")),
-        Achievement(id: "new-year", category: .habits, title: String(localized: "Новогодний"), detail: String(localized: "Смотрите в ночь с 31 декабря на 1 января."),
+        Achievement(id: "new-year", category: .habits, title: String(localized: "Новогодний", bundle: AppLanguage.bundle, locale: AppLanguage.locale), detail: String(localized: "Смотрите в ночь с 31 декабря на 1 января.", bundle: AppLanguage.bundle, locale: AppLanguage.locale),
                     medal: Medal(.rosette, .silver, .red, "snowflake")),
 
         // Жанры
-        Achievement(id: "omnivore", category: .genres, title: String(localized: "Всеядный"), detail: String(localized: "Фильмы 10 разных жанров."),
+        Achievement(id: "omnivore", category: .genres, title: String(localized: "Всеядный", bundle: AppLanguage.bundle, locale: AppLanguage.locale), detail: String(localized: "Фильмы 10 разных жанров.", bundle: AppLanguage.bundle, locale: AppLanguage.locale),
                     medal: Medal(.diamond, .gold, .green, "fork.knife")),
-        Achievement(id: "comedies", category: .genres, title: String(localized: "Хохотун"), detail: String(localized: "Досмотрите 20 комедий."),
+        Achievement(id: "comedies", category: .genres, title: String(localized: "Хохотун", bundle: AppLanguage.bundle, locale: AppLanguage.locale), detail: String(localized: "Досмотрите 20 комедий.", bundle: AppLanguage.bundle, locale: AppLanguage.locale),
                     medal: Medal(.diamond, .silver, .orange, "face.smiling.inverse")),
-        Achievement(id: "horrors", category: .genres, title: String(localized: "Храбрец"), detail: String(localized: "Досмотрите 10 фильмов ужасов."),
+        Achievement(id: "horrors", category: .genres, title: String(localized: "Храбрец", bundle: AppLanguage.bundle, locale: AppLanguage.locale), detail: String(localized: "Досмотрите 10 фильмов ужасов.", bundle: AppLanguage.bundle, locale: AppLanguage.locale),
                     medal: Medal(.diamond, .platinum, .graphite, "eye.fill")),
-        Achievement(id: "detective", category: .genres, title: String(localized: "Сыщик"), detail: String(localized: "Досмотрите 15 детективов или триллеров."),
+        Achievement(id: "detective", category: .genres, title: String(localized: "Сыщик", bundle: AppLanguage.bundle, locale: AppLanguage.locale), detail: String(localized: "Досмотрите 15 детективов или триллеров.", bundle: AppLanguage.bundle, locale: AppLanguage.locale),
                     medal: Medal(.diamond, .bronze, .navy, "magnifyingglass")),
-        Achievement(id: "cartoons", category: .genres, title: String(localized: "Мультипликатор"), detail: String(localized: "Досмотрите 25 мультфильмов."),
+        Achievement(id: "cartoons", category: .genres, title: String(localized: "Мультипликатор", bundle: AppLanguage.bundle, locale: AppLanguage.locale), detail: String(localized: "Досмотрите 25 мультфильмов.", bundle: AppLanguage.bundle, locale: AppLanguage.locale),
                     medal: Medal(.diamond, .rose, .pink, "paintpalette.fill")),
-        Achievement(id: "otaku", category: .genres, title: String(localized: "Отаку"), detail: String(localized: "Посмотрите 100 серий аниме."),
+        Achievement(id: "otaku", category: .genres, title: String(localized: "Отаку", bundle: AppLanguage.bundle, locale: AppLanguage.locale), detail: String(localized: "Посмотрите 100 серий аниме.", bundle: AppLanguage.bundle, locale: AppLanguage.locale),
                     medal: Medal(.diamond, .gold, .purple, "wand.and.stars")),
 
         // Озвучки
-        Achievement(id: "dub-loyal", category: .dubs, title: String(localized: "Верность студии"), detail: String(localized: "100 часов в одной озвучке."),
+        Achievement(id: "dub-loyal", category: .dubs, title: String(localized: "Верность студии", bundle: AppLanguage.bundle, locale: AppLanguage.locale), detail: String(localized: "100 часов в одной озвучке.", bundle: AppLanguage.bundle, locale: AppLanguage.locale),
                     medal: Medal(.shield, .silver, .purple, "waveform")),
-        Achievement(id: "dub-polyglot", category: .dubs, title: String(localized: "Полиглот озвучек"), detail: String(localized: "10 разных озвучек, в каждой от 10 минут."),
+        Achievement(id: "dub-polyglot", category: .dubs, title: String(localized: "Полиглот озвучек", bundle: AppLanguage.bundle, locale: AppLanguage.locale), detail: String(localized: "10 разных озвучек, в каждой от 10 минут.", bundle: AppLanguage.bundle, locale: AppLanguage.locale),
                     medal: Medal(.rosette, .copper, .sky, "bubble.left.and.bubble.right.fill")),
 
         // Страны и эпохи
-        Achievement(id: "countries-10", category: .world, title: String(localized: "Кругосветка"), detail: String(localized: "10 стран в кинопаспорте."),
+        Achievement(id: "countries-10", category: .world, title: String(localized: "Кругосветка", bundle: AppLanguage.bundle, locale: AppLanguage.locale), detail: String(localized: "10 стран в кинопаспорте.", bundle: AppLanguage.bundle, locale: AppLanguage.locale),
                     medal: Medal(.circle, .silver, .sky, "globe.europe.africa.fill", number: "10")),
-        Achievement(id: "countries-25", category: .world, title: String(localized: "Весь мир"), detail: String(localized: "25 стран в кинопаспорте."),
+        Achievement(id: "countries-25", category: .world, title: String(localized: "Весь мир", bundle: AppLanguage.bundle, locale: AppLanguage.locale), detail: String(localized: "25 стран в кинопаспорте.", bundle: AppLanguage.bundle, locale: AppLanguage.locale),
                     medal: Medal(.circle, .gold, .blue, "globe.americas.fill", number: "25")),
-        Achievement(id: "countries-50", category: .world, title: String(localized: "Полсотни стран"), detail: String(localized: "50 стран в кинопаспорте."),
+        Achievement(id: "countries-50", category: .world, title: String(localized: "Полсотни стран", bundle: AppLanguage.bundle, locale: AppLanguage.locale), detail: String(localized: "50 стран в кинопаспорте.", bundle: AppLanguage.bundle, locale: AppLanguage.locale),
                     medal: Medal(.circle, .rose, .sky, "globe.asia.australia.fill", number: "50")),
-        Achievement(id: "countries-100", category: .world, title: String(localized: "Сотня стран"), detail: String(localized: "100 стран в кинопаспорте."),
+        Achievement(id: "countries-100", category: .world, title: String(localized: "Сотня стран", bundle: AppLanguage.bundle, locale: AppLanguage.locale), detail: String(localized: "100 стран в кинопаспорте.", bundle: AppLanguage.bundle, locale: AppLanguage.locale),
                     medal: Medal(.circle, .platinum, .blue, "globe", number: "100")),
-        Achievement(id: "continents", category: .world, title: String(localized: "Все континенты"), detail: String(localized: "Штампы со всех континентов: Европа, Азия, Африка, обе Америки и Океания."),
+        Achievement(id: "continents", category: .world, title: String(localized: "Все континенты", bundle: AppLanguage.bundle, locale: AppLanguage.locale), detail: String(localized: "Штампы со всех континентов: Европа, Азия, Африка, обе Америки и Океания.", bundle: AppLanguage.bundle, locale: AppLanguage.locale),
                     medal: Medal(.rosette, .gold, .teal, "map.fill")),
-        Achievement(id: "scandinavia", category: .world, title: String(localized: "Скандинавия"), detail: String(localized: "Штампы Швеции, Норвегии, Дании, Финляндии и Исландии."),
+        Achievement(id: "scandinavia", category: .world, title: String(localized: "Скандинавия", bundle: AppLanguage.bundle, locale: AppLanguage.locale), detail: String(localized: "Штампы Швеции, Норвегии, Дании, Финляндии и Исландии.", bundle: AppLanguage.bundle, locale: AppLanguage.locale),
                     medal: Medal(.shield, .silver, .sky, "mountain.2.fill")),
-        Achievement(id: "big-five", category: .world, title: String(localized: "Большая пятёрка"), detail: String(localized: "Штампы Великобритании, Франции, Германии, Италии и Испании."),
+        Achievement(id: "big-five", category: .world, title: String(localized: "Большая пятёрка", bundle: AppLanguage.bundle, locale: AppLanguage.locale), detail: String(localized: "Штампы Великобритании, Франции, Германии, Италии и Испании.", bundle: AppLanguage.bundle, locale: AppLanguage.locale),
                     medal: Medal(.octagon, .gold, .navy, "building.columns.fill")),
-        Achievement(id: "asia-tour", category: .world, title: String(localized: "Азиатский тур"), detail: String(localized: "Штампы Японии, Китая, Южной Кореи, Индии, Гонконга и Таиланда."),
+        Achievement(id: "asia-tour", category: .world, title: String(localized: "Азиатский тур", bundle: AppLanguage.bundle, locale: AppLanguage.locale), detail: String(localized: "Штампы Японии, Китая, Южной Кореи, Индии, Гонконга и Таиланда.", bundle: AppLanguage.bundle, locale: AppLanguage.locale),
                     medal: Medal(.diamond, .rose, .red, "sun.horizon.fill")),
-        Achievement(id: "latin-america", category: .world, title: String(localized: "Латинская Америка"), detail: String(localized: "Штампы Мексики, Бразилии, Аргентины, Чили, Колумбии и Кубы."),
+        Achievement(id: "latin-america", category: .world, title: String(localized: "Латинская Америка", bundle: AppLanguage.bundle, locale: AppLanguage.locale), detail: String(localized: "Штампы Мексики, Бразилии, Аргентины, Чили, Колумбии и Кубы.", bundle: AppLanguage.bundle, locale: AppLanguage.locale),
                     medal: Medal(.hexagon, .copper, .orange, "guitars.fill")),
-        Achievement(id: "africa", category: .world, title: String(localized: "Африканское сафари"), detail: String(localized: "Штампы ЮАР, Египта, Нигерии, Марокко и Кении."),
+        Achievement(id: "africa", category: .world, title: String(localized: "Африканское сафари", bundle: AppLanguage.bundle, locale: AppLanguage.locale), detail: String(localized: "Штампы ЮАР, Египта, Нигерии, Марокко и Кении.", bundle: AppLanguage.bundle, locale: AppLanguage.locale),
                     medal: Medal(.shield, .bronze, .lime, "sun.max.fill")),
-        Achievement(id: "visa", category: .world, title: String(localized: "Первая виза"), detail: String(localized: "Золотая виза в кинопаспорте: 5 тайтлов из одной страны."),
+        Achievement(id: "visa", category: .world, title: String(localized: "Первая виза", bundle: AppLanguage.bundle, locale: AppLanguage.locale), detail: String(localized: "Золотая виза в кинопаспорте: 5 тайтлов из одной страны.", bundle: AppLanguage.bundle, locale: AppLanguage.locale),
                     medal: Medal(.shield, .gold, .wine, "checkmark.seal.fill")),
-        Achievement(id: "residence", category: .world, title: String(localized: "Вид на жительство"), detail: String(localized: "20 тайтлов из одной страны в кинопаспорте."),
+        Achievement(id: "residence", category: .world, title: String(localized: "Вид на жительство", bundle: AppLanguage.bundle, locale: AppLanguage.locale), detail: String(localized: "20 тайтлов из одной страны в кинопаспорте.", bundle: AppLanguage.bundle, locale: AppLanguage.locale),
                     medal: Medal(.rosette, .gold, .navy, "house.fill")),
-        Achievement(id: "ussr", category: .world, title: String(localized: "Советская классика"), detail: String(localized: "Досмотрите 10 фильмов СССР."),
+        Achievement(id: "ussr", category: .world, title: String(localized: "Советская классика", bundle: AppLanguage.bundle, locale: AppLanguage.locale), detail: String(localized: "Досмотрите 10 фильмов СССР.", bundle: AppLanguage.bundle, locale: AppLanguage.locale),
                     medal: Medal(.circle, .gold, .red, "star.fill")),
-        Achievement(id: "korea", category: .world, title: String(localized: "Корейская волна"), detail: String(localized: "10 корейских фильмов или сериалов."),
+        Achievement(id: "korea", category: .world, title: String(localized: "Корейская волна", bundle: AppLanguage.bundle, locale: AppLanguage.locale), detail: String(localized: "10 корейских фильмов или сериалов.", bundle: AppLanguage.bundle, locale: AppLanguage.locale),
                     medal: Medal(.circle, .platinum, .pink, "water.waves")),
-        Achievement(id: "decades", category: .world, title: String(localized: "Машина времени"), detail: String(localized: "Фильмы шести разных десятилетий."),
+        Achievement(id: "decades", category: .world, title: String(localized: "Машина времени", bundle: AppLanguage.bundle, locale: AppLanguage.locale), detail: String(localized: "Фильмы шести разных десятилетий.", bundle: AppLanguage.bundle, locale: AppLanguage.locale),
                     medal: Medal(.circle, .copper, .teal, "clock.arrow.circlepath")),
-        Achievement(id: "retro", category: .world, title: String(localized: "Ретро"), detail: String(localized: "Досмотрите фильм, снятый до 1960 года."),
+        Achievement(id: "retro", category: .world, title: String(localized: "Ретро", bundle: AppLanguage.bundle, locale: AppLanguage.locale), detail: String(localized: "Досмотрите фильм, снятый до 1960 года.", bundle: AppLanguage.bundle, locale: AppLanguage.locale),
                     medal: Medal(.circle, .bronze, .graphite, "movieclapper.fill")),
 
         // Что посмотреть?
-        Achievement(id: "spins", category: .roulette, title: String(localized: "Испытай удачу"), detail: String(localized: "Прокрутите рулетку 10 раз."),
+        Achievement(id: "spins", category: .roulette, title: String(localized: "Испытай удачу", bundle: AppLanguage.bundle, locale: AppLanguage.locale), detail: String(localized: "Прокрутите рулетку 10 раз.", bundle: AppLanguage.bundle, locale: AppLanguage.locale),
                     medal: Medal(.octagon, .silver, .purple, "dice.fill")),
-        Achievement(id: "fate", category: .roulette, title: String(localized: "Доверился судьбе"), detail: String(localized: "Досмотрите фильм, который выпал в рулетке."),
+        Achievement(id: "fate", category: .roulette, title: String(localized: "Доверился судьбе", bundle: AppLanguage.bundle, locale: AppLanguage.locale), detail: String(localized: "Досмотрите фильм, который выпал в рулетке.", bundle: AppLanguage.bundle, locale: AppLanguage.locale),
                     medal: Medal(.octagon, .rose, .teal, "sparkles")),
-        Achievement(id: "jackpot", category: .roulette, title: String(localized: "Джекпот"), detail: String(localized: "Досмотрите фильм из рулетки с рейтингом IMDb 8 и выше."),
+        Achievement(id: "jackpot", category: .roulette, title: String(localized: "Джекпот", bundle: AppLanguage.bundle, locale: AppLanguage.locale), detail: String(localized: "Досмотрите фильм из рулетки с рейтингом IMDb 8 и выше.", bundle: AppLanguage.bundle, locale: AppLanguage.locale),
                     medal: Medal(.octagon, .gold, .red, "crown.fill")),
 
         // Цели и франшизы
-        Achievement(id: "goal-set", category: .goal, title: String(localized: "Целеустремлённый"), detail: String(localized: "Поставьте цель на год."),
+        Achievement(id: "goal-set", category: .goal, title: String(localized: "Целеустремлённый", bundle: AppLanguage.bundle, locale: AppLanguage.locale), detail: String(localized: "Поставьте цель на год.", bundle: AppLanguage.bundle, locale: AppLanguage.locale),
                     medal: Medal(.hexagon, .silver, .green, "target")),
-        Achievement(id: "goal-done", category: .goal, title: String(localized: "Цель достигнута"), detail: String(localized: "Выполните цель на год."),
+        Achievement(id: "goal-done", category: .goal, title: String(localized: "Цель достигнута", bundle: AppLanguage.bundle, locale: AppLanguage.locale), detail: String(localized: "Выполните цель на год.", bundle: AppLanguage.bundle, locale: AppLanguage.locale),
                     medal: Medal(.hexagon, .gold, .lime, "checkmark.seal.fill")),
-        Achievement(id: "goal-early", category: .goal, title: String(localized: "С опережением"), detail: String(localized: "Выполните цель на год до 1 октября."),
+        Achievement(id: "goal-early", category: .goal, title: String(localized: "С опережением", bundle: AppLanguage.bundle, locale: AppLanguage.locale), detail: String(localized: "Выполните цель на год до 1 октября.", bundle: AppLanguage.bundle, locale: AppLanguage.locale),
                     medal: Medal(.hexagon, .rose, .orange, "hare.fill")),
-        Achievement(id: "franchise", category: .goal, title: String(localized: "Вся франшиза"), detail: String(localized: "Посмотрите все части франшизы."),
+        Achievement(id: "franchise", category: .goal, title: String(localized: "Вся франшиза", bundle: AppLanguage.bundle, locale: AppLanguage.locale), detail: String(localized: "Посмотрите все части франшизы.", bundle: AppLanguage.bundle, locale: AppLanguage.locale),
                     medal: Medal(.rosette, .platinum, .blue, "square.stack.3d.up.fill")),
-        Achievement(id: "anniversary", category: .goal, title: String(localized: "Год с REZKA"), detail: String(localized: "Смотрите в REZKA целый год: от первого просмотра прошло 365 дней."),
+        Achievement(id: "anniversary", category: .goal, title: String(localized: "Год с REZKA", bundle: AppLanguage.bundle, locale: AppLanguage.locale), detail: String(localized: "Смотрите в REZKA целый год: от первого просмотра прошло 365 дней.", bundle: AppLanguage.bundle, locale: AppLanguage.locale),
                     medal: Medal(.rosette, .gold, .pink, "birthday.cake.fill")),
-    ]
+        ]
+    }
 }
 
 /// How a medal looks: a metal rim of some shape, an enamelled face and a raised emblem, with a

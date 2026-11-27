@@ -61,12 +61,12 @@ struct RouletteView: View {
             switch choice {
             case .genres:
                 MultiChoice(
-                    title: String(localized: "Жанры"),
+                    title: String(localized: "Жанры", bundle: AppLanguage.bundle, locale: AppLanguage.locale),
                     options: (menu?.genres ?? []).sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending },
                     selection: $model.genres, label: \.title
                 )
             case .countries:
-                MultiChoice(title: String(localized: "Страны"), options: RouletteModel.countryOptions, selection: $model.countries) { $0 }
+                MultiChoice(title: String(localized: "Страны", bundle: AppLanguage.bundle, locale: AppLanguage.locale), options: RouletteModel.countryOptions, selection: $model.countries) { $0 }
             }
         }
     }
@@ -96,13 +96,13 @@ struct RouletteView: View {
     @ViewBuilder
     private var filterButtons: some View {
         Button { choosing = .genres } label: {
-            Label(summary(model.genres.map(\.title), empty: String(localized: "Все жанры"), many: String(localized: "Жанры")), systemImage: "theatermasks")
+            Label(summary(model.genres.map(\.title), empty: String(localized: "Все жанры", bundle: AppLanguage.bundle, locale: AppLanguage.locale), many: String(localized: "Жанры", bundle: AppLanguage.bundle, locale: AppLanguage.locale)), systemImage: "theatermasks")
                 .lineLimit(1)
         }
         .disabled(menu == nil)
 
         Button { choosing = .countries } label: {
-            Label(summary(Array(model.countries), empty: String(localized: "Все страны"), many: String(localized: "Страны")), systemImage: "globe")
+            Label(summary(Array(model.countries), empty: String(localized: "Все страны", bundle: AppLanguage.bundle, locale: AppLanguage.locale), many: String(localized: "Страны", bundle: AppLanguage.bundle, locale: AppLanguage.locale)), systemImage: "globe")
                 .lineLimit(1)
         }
 
@@ -126,10 +126,10 @@ struct RouletteView: View {
     private static var yearSpans: [(title: String, years: ClosedRange<Int>)] {
         let now = Calendar.current.component(.year, from: Date())
         let decades = stride(from: (now / 10) * 10, through: 1970, by: -10).map { start in
-            (String(localized: "\(String(start))-е"), start...min(start + 9, now))
+            (String(localized: "\(String(start))-е", bundle: AppLanguage.bundle, locale: AppLanguage.locale), start...min(start + 9, now))
         }
-        return [(String(localized: "Все годы"), RouletteModel.allYears), (String(localized: "Последние 3 года"), (now - 2)...now)]
-            + decades + [(String(localized: "До 1970"), RouletteModel.allYears.lowerBound...1969)]
+        return [(String(localized: "Все годы", bundle: AppLanguage.bundle, locale: AppLanguage.locale), RouletteModel.allYears), (String(localized: "Последние 3 года", bundle: AppLanguage.bundle, locale: AppLanguage.locale), (now - 2)...now)]
+            + decades + [(String(localized: "До 1970", bundle: AppLanguage.bundle, locale: AppLanguage.locale), RouletteModel.allYears.lowerBound...1969)]
     }
 
     private var yearsMenu: some View {
@@ -175,7 +175,7 @@ struct RouletteView: View {
                 }
             }
         } label: {
-            Label(model.minIMDb.map { String(localized: "IMDb от \($0.formatted())") } ?? String(localized: "Любой IMDb"), systemImage: "star")
+            Label(model.minIMDb.map { String(localized: "IMDb от \($0.formatted())", bundle: AppLanguage.bundle, locale: AppLanguage.locale) } ?? String(localized: "Любой IMDb", bundle: AppLanguage.bundle, locale: AppLanguage.locale), systemImage: "star")
                 .lineLimit(1)
         }
     }

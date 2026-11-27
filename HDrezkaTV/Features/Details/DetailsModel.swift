@@ -20,6 +20,7 @@ final class DetailsModel {
     private(set) var seasonsByTranslator: [String: [Season]] = [:]
     private(set) var isLoadingEpisodes = false
     private(set) var episodesError: Error?
+    private var episodeLoadGeneration = 0
     /// The account's bookmark folders; nil hides the bookmark button (logged out).
     private(set) var bookmarkFolders: [BookmarkFolder]?
     private(set) var bookmarkedIn: Set<String> = []
@@ -102,6 +103,9 @@ final class DetailsModel {
     func select(_ translator: Translator) async {
         guard let details, translator != self.translator else { return }
         self.translator = translator
+        episodeLoadGeneration += 1
+        isLoadingEpisodes = false
+        episodesError = nil
         guard details.isSeries else { return }
         if let seasons = seasonsByTranslator[translator.id] {
             episodesError = nil
@@ -112,18 +116,24 @@ final class DetailsModel {
     }
 
     private func loadSeasons(_ details: MediaDetails, _ translator: Translator) async {
+        episodeLoadGeneration += 1
+        let generation = episodeLoadGeneration
         isLoadingEpisodes = true
         episodesError = nil
+        defer {
+            if generation == episodeLoadGeneration { isLoadingEpisodes = false }
+        }
         do {
             let seasons = try await RezkaClient.shared.seasons(postId: details.postId, translatorId: translator.id, favs: details.favs)
+            try Task.checkCancellation()
             seasonsByTranslator[translator.id] = seasons
-            guard translator == self.translator else { return }
+            guard generation == episodeLoadGeneration, translator == self.translator else { return }
             apply(seasons, postId: details.postId)
         } catch where !error.isCancellation {
+            guard generation == episodeLoadGeneration else { return }
             episodesError = error
             AuthSession.shared.handle(error)
         } catch {}
-        isLoadingEpisodes = false
     }
 
     private func apply(_ seasons: [Season], postId: String) {
@@ -169,8 +179,8 @@ final class DetailsModel {
     /// Runs of numbers collapsed: "сезоны 1–12, 15", or "сезон 5" for one.
     private static func seasonsLabel(_ seasons: [Season]) -> String {
         let numbers = seasons.compactMap { Int($0.id) }.sorted()
-        guard let first = numbers.first, numbers.count == seasons.count else { return String(localized: "сезонов: \(seasons.count)") }
-        if numbers.count == 1 { return String(localized: "сезон \(first)") }
+        guard let first = numbers.first, numbers.count == seasons.count else { return String(localized: "сезонов: \(seasons.count)", bundle: AppLanguage.bundle, locale: AppLanguage.locale) }
+        if numbers.count == 1 { return String(localized: "сезон \(first)", bundle: AppLanguage.bundle, locale: AppLanguage.locale) }
         var runs: [String] = []
         var (start, end) = (first, first)
         for number in numbers.dropFirst() {
@@ -182,7 +192,7 @@ final class DetailsModel {
             (start, end) = (number, number)
         }
         runs.append(start == end ? "\(start)" : "\(start)–\(end)")
-        return String(localized: "сезоны \(runs.joined(separator: ", "))")
+        return String(localized: "сезоны \(runs.joined(separator: ", "))", bundle: AppLanguage.bundle, locale: AppLanguage.locale)
     }
 
     // MARK: Comments
@@ -285,7 +295,7 @@ final class DetailsModel {
         defer { isOpeningTrailer = false }
         do {
             guard let player = try await RezkaClient.shared.trailerURL(postId: details.postId) else {
-                actionError = String(localized: "У этого тайтла не нашлось трейлера.")
+                actionError = String(localized: "У этого тайтла не нашлось трейлера.", bundle: AppLanguage.bundle, locale: AppLanguage.locale)
                 return
             }
             let page = RezkaParser.watchPage(forPlayer: player)
@@ -354,12 +364,12 @@ final class DetailsModel {
     func play(episode: Episode? = nil, from position: Double? = nil) {
         guard let details, let translator else { return }
         guard isAllowed else {
-            actionError = String(localized: "Этот тайтл недоступен в детском режиме.")
+            actionError = String(localized: "Этот тайтл недоступен в детском режиме.", bundle: AppLanguage.bundle, locale: AppLanguage.locale)
             return
         }
         // The site gives no video for it here; the player would only say there is none for the dub.
         guard details.restriction == nil else {
-            actionError = String(localized: "Это видео недоступно в вашем регионе.")
+            actionError = String(localized: "Это видео недоступно в вашем регионе.", bundle: AppLanguage.bundle, locale: AppLanguage.locale)
             return
         }
         PlayerPresenter.present(PlaybackRequest(

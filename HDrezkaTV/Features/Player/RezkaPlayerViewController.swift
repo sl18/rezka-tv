@@ -221,10 +221,10 @@ final class RezkaPlayerViewController: AVPlayerViewController {
                     self?.switchQuality(option)
                 }
             }
-            items.append(UIMenu(title: String(localized: "Качество"), image: UIImage(systemName: "slider.horizontal.3"), options: .singleSelection, children: qualities))
+            items.append(UIMenu(title: String(localized: "Качество", bundle: AppLanguage.bundle, locale: AppLanguage.locale), image: UIImage(systemName: "slider.horizontal.3"), options: .singleSelection, children: qualities))
 
             if !stream.subtitles.isEmpty {
-                var tracks = [UIAction(title: String(localized: "Выключены"), state: subtitle == nil ? .on : .off) { [weak self] _ in
+                var tracks = [UIAction(title: String(localized: "Выключены", bundle: AppLanguage.bundle, locale: AppLanguage.locale), state: subtitle == nil ? .on : .off) { [weak self] _ in
                     self?.selectSubtitle(nil)
                 }]
                 tracks += stream.subtitles.map { track in
@@ -232,7 +232,7 @@ final class RezkaPlayerViewController: AVPlayerViewController {
                         self?.selectSubtitle(track)
                     }
                 }
-                items.append(UIMenu(title: String(localized: "Субтитры"), image: UIImage(systemName: "captions.bubble"), options: .singleSelection, children: tracks))
+                items.append(UIMenu(title: String(localized: "Субтитры", bundle: AppLanguage.bundle, locale: AppLanguage.locale), image: UIImage(systemName: "captions.bubble"), options: .singleSelection, children: tracks))
             }
         }
 
@@ -241,10 +241,10 @@ final class RezkaPlayerViewController: AVPlayerViewController {
                 self?.setSpeed(rate)
             }
         }
-        items.append(UIMenu(title: String(localized: "Скорость"), image: UIImage(systemName: "gauge.with.dots.needle.67percent"), options: .singleSelection, children: speeds))
+        items.append(UIMenu(title: String(localized: "Скорость", bundle: AppLanguage.bundle, locale: AppLanguage.locale), image: UIImage(systemName: "gauge.with.dots.needle.67percent"), options: .singleSelection, children: speeds))
 
         if nextEpisode() != nil {
-            items.append(UIAction(title: String(localized: "Следующая серия"), image: UIImage(systemName: "forward.end")) { [weak self] _ in
+            items.append(UIAction(title: String(localized: "Следующая серия", bundle: AppLanguage.bundle, locale: AppLanguage.locale), image: UIImage(systemName: "forward.end")) { [weak self] _ in
                 self?.playNext()
             })
         }
@@ -268,7 +268,7 @@ final class RezkaPlayerViewController: AVPlayerViewController {
     }
 
     private static func speedLabel(_ rate: Float) -> String {
-        rate == 1 ? String(localized: "Обычная") : rate.formatted() + "×"
+        rate == 1 ? String(localized: "Обычная", bundle: AppLanguage.bundle, locale: AppLanguage.locale) : rate.formatted() + "×"
     }
 
     // MARK: Subtitles
@@ -378,9 +378,12 @@ final class RezkaPlayerViewController: AVPlayerViewController {
         return max(entry.position - 3, 0)
     }
 
-    /// Clips under 3 minutes are teasers (e.g. premium quality on a free account), not the episode.
+    /// A short video is only a premium preview when the selected stream or dub requires
+    /// a subscription the account does not have. Real short episodes still keep progress.
     private var isPreviewClip: Bool {
-        currentDuration > 0 && currentDuration < 180
+        !AuthSession.shared.isPremium
+            && (quality?.isPremium == true || request.translator.isPremium)
+            && currentDuration > 0 && currentDuration < 180
     }
 
     private func recordProgress(force: Bool = false, finished: Bool = false) {
@@ -446,7 +449,7 @@ final class RezkaPlayerViewController: AVPlayerViewController {
         guard let seasonId = request.seasonId, let episodeId = request.episodeId else { return nil }
         let season = request.seasons.first { $0.id == seasonId }
         let episode = season?.episodes.first { $0.id == episodeId }
-        return [season?.title ?? String(localized: "Сезон \(seasonId)"), episode?.title ?? String(localized: "Серия \(episodeId)"), request.translator.name].joined(separator: " · ")
+        return [season?.title ?? String(localized: "Сезон \(seasonId)", bundle: AppLanguage.bundle, locale: AppLanguage.locale), episode?.title ?? String(localized: "Серия \(episodeId)", bundle: AppLanguage.bundle, locale: AppLanguage.locale), request.translator.name].joined(separator: " · ")
     }
 
     private func metadata() -> [AVMetadataItem] {
@@ -463,11 +466,11 @@ final class RezkaPlayerViewController: AVPlayerViewController {
     private var loadedLine: String? {
         guard let loadedPercent, loadedPercent < 100 else { return nil }
         let share = (Double(loadedPercent) / 100).formatted(.percent)
-        if request.episodeId != nil { return String(localized: "Серия загружена на \(share)") }
+        if request.episodeId != nil { return String(localized: "Серия загружена на \(share)", bundle: AppLanguage.bundle, locale: AppLanguage.locale) }
         return switch request.kind {
-        case .cartoon: String(localized: "Мультфильм загружен на \(share)")
-        case .anime: String(localized: "Аниме загружено на \(share)")
-        default: String(localized: "Фильм загружен на \(share)")
+        case .cartoon: String(localized: "Мультфильм загружен на \(share)", bundle: AppLanguage.bundle, locale: AppLanguage.locale)
+        case .anime: String(localized: "Аниме загружено на \(share)", bundle: AppLanguage.bundle, locale: AppLanguage.locale)
+        default: String(localized: "Фильм загружен на \(share)", bundle: AppLanguage.bundle, locale: AppLanguage.locale)
         }
     }
 
@@ -489,8 +492,8 @@ final class RezkaPlayerViewController: AVPlayerViewController {
     }
 
     private func showError(_ error: Error) {
-        let alert = UIAlertController(title: String(localized: "Не удалось воспроизвести"), message: error.localizedDescription, preferredStyle: .alert)
-        alert.addAction(UIAlertAction(title: String(localized: "Закрыть"), style: .cancel) { [weak self] _ in
+        let alert = UIAlertController(title: String(localized: "Не удалось воспроизвести", bundle: AppLanguage.bundle, locale: AppLanguage.locale), message: error.localizedDescription, preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: String(localized: "Закрыть", bundle: AppLanguage.bundle, locale: AppLanguage.locale), style: .cancel) { [weak self] _ in
             self?.dismiss(animated: true)
         })
         present(alert, animated: true)
