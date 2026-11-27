@@ -39,6 +39,11 @@ struct SidebarView: View {
         }
         .focusSection()
         .defaultFocus($focusedSection, selectedSection, priority: .userInitiated)
+        .onChange(of: focusedSection) { previous, current in
+            // Rapid horizontal navigation can land on the nearest row before applying default focus.
+            guard previous == nil, let current, current != selectedSection else { return }
+            focusedSection = selectedSection
+        }
     }
 
     private func row(_ section: MainSection) -> some View {
