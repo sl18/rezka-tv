@@ -22,6 +22,7 @@ struct ContentView: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .focusSection()
         }
         .ignoresSafeArea(.container, edges: .leading)
         .fullScreenCover(isPresented: $showsTour) { OnboardingView() }
@@ -32,11 +33,14 @@ struct ContentView: View {
 
     private func selectSection(_ section: MainSection) {
         guard homeSample == nil else { return }
-        if selectedSection != section || !path.isEmpty {
+        if selectedSection != section {
             path = NavigationPath()
+            searchRequest = 0
             selectedSection = section
+        } else {
+            if !path.isEmpty { path = NavigationPath() }
+            if section == .search { searchRequest += 1 }
         }
-        if section == .search { searchRequest += 1 }
     }
 
     @ViewBuilder

@@ -21,6 +21,7 @@ struct SearchView: View {
             .padding(.vertical, 40)
         }
         .task(id: focusRequest) {
+            guard focusRequest > 0 else { return }
             await Task.yield()
             guard !Task.isCancelled else { return }
             isSearchFocused = true
