@@ -30,22 +30,13 @@ struct SettingsView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 26) {
-                HStack(alignment: .top, spacing: 32) {
-                    VStack(alignment: .leading, spacing: 26) {
-                        interfaceSettings
-                        accountSettings
-                        ParentalSection(sheet: $parentalSheet)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-
-                    VStack(alignment: .leading, spacing: 26) {
-                        mirrorSettings
-                        helpSettings
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                }
+                interfaceSettings
+                accountSettings
+                ParentalSection(sheet: $parentalSheet)
+                mirrorSettings
+                helpSettings
             }
-            .frame(maxWidth: 1480, alignment: .leading)
+            .frame(maxWidth: 1120, alignment: .leading)
             .padding(MediaGridLayout.contentInsets)
             .padding(.vertical, 26)
             .frame(maxWidth: .infinity, alignment: .leading)
