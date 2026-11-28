@@ -1,15 +1,20 @@
 import SwiftUI
 
 struct SettingsView: View {
+    private enum Options: Equatable {
+        case language, quality
+    }
+
     @Environment(AuthSession.self) private var auth
+    @Environment(\.sectionEntryBinding) private var sectionEntryBinding
 
     @State private var mirror = Mirror.current.absoluteString
     @State private var mirrorStatus: String?
     @State private var foundMirrors: [URL] = []
     @State private var isSearchingMirrors = false
     @State private var quality = QualityPreference.current
-    @State private var showQuality = false
-    @State private var showLanguage = false
+    @State private var openOptions: Options?
+    @FocusState private var qualityRowFocused: Bool
     @State private var confirmLogout = false
     @State private var showAbout = false
     @State private var aboutShimmer = false
@@ -28,26 +33,29 @@ struct SettingsView: View {
     }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 26) {
-                interfaceSettings
-                accountSettings
-                ParentalSection(sheet: $parentalSheet)
-                mirrorSettings
-                helpSettings
+        HStack(alignment: .top, spacing: 28) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 26) {
+                    interfaceSettings
+                    accountSettings
+                    ParentalSection(sheet: $parentalSheet)
+                    mirrorSettings
+                    helpSettings
+                }
+                .padding(.vertical, 26)
             }
-            .frame(maxWidth: 1120, alignment: .leading)
-            .padding(MediaGridLayout.contentInsets)
-            .padding(.vertical, 26)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(maxWidth: 1120)
+
+            ZStack(alignment: .topLeading) {
+                Color.clear
+                if let openOptions { optionsPanel(openOptions) }
+            }
+            .frame(width: 380)
+            .padding(.top, 26)
         }
+        .padding(MediaGridLayout.contentInsets)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .onAppear { quality = QualityPreference.current }
-        .fullScreenCover(isPresented: $showLanguage) {
-            LanguageSelectionView()
-        }
-        .fullScreenCover(isPresented: $showQuality) {
-            QualitySelectionView(selection: $quality)
-        }
         .fullScreenCover(item: $parentalSheet) { mode in
             ParentalSheet(mode: mode)
         }
@@ -64,7 +72,7 @@ struct SettingsView: View {
     private var interfaceSettings: some View {
         SettingsGroup("Приложение") {
             Button {
-                showLanguage = true
+                openOptions = .language
             } label: {
                 SettingsLabel("Language", icon: "globe", value: AppLanguage.current.title, disclosure: true)
             }
@@ -72,15 +80,58 @@ struct SettingsView: View {
 
             Button {
                 quality = QualityPreference.current
-                showQuality = true
+                openOptions = .quality
             } label: {
-                SettingsLabel("Качество по умолчанию", icon: "play.rectangle", value: qualityTitle, disclosure: true)
+                SettingsLabel("Качество по умолчанию", icon: "play.rectangle", value: qualityTitle(quality), disclosure: true)
             }
+            .focused($qualityRowFocused)
         }
     }
 
-    private var qualityTitle: String {
-        guard quality == "Лучшее" else { return quality }
+    @ViewBuilder
+    private func optionsPanel(_ options: Options) -> some View {
+        switch options {
+        case .language:
+            SettingsOptions(
+                title: "Language",
+                options: AppLanguage.allCases,
+                selection: AppLanguage.current,
+                label: \.title,
+                select: { language in
+                    closeOptions()
+                    if language != AppLanguage.current { AppLanguage.current = language }
+                },
+                close: closeOptions,
+                leave: { if openOptions == options { openOptions = nil } }
+            )
+        case .quality:
+            SettingsOptions(
+                title: "Качество по умолчанию",
+                options: QualityPreference.options,
+                selection: quality,
+                label: qualityTitle,
+                select: { option in
+                    QualityPreference.current = option
+                    quality = option
+                    closeOptions()
+                },
+                close: closeOptions,
+                leave: { if openOptions == options { openOptions = nil } }
+            )
+        }
+    }
+
+    private func closeOptions() {
+        guard let openOptions else { return }
+        self.openOptions = nil
+        switch openOptions {
+        case .language: sectionEntryBinding?.wrappedValue = true
+        case .quality: qualityRowFocused = true
+        }
+    }
+
+    private func qualityTitle(_ option: String) -> String {
+        guard option == "Лучшее" else { return option }
         return String(localized: "Лучшее", bundle: AppLanguage.bundle, locale: AppLanguage.locale)
     }
 
@@ -381,75 +432,56 @@ struct SettingsLabel: View {
     }
 }
 
-/// The TV form's automatic picker can obscure the screen and commit unintended
-/// values. Here only an explicit button press persists a choice; focus never does.
-private struct QualitySelectionView: View {
-    @Binding var selection: String
-    @Environment(\.dismiss) private var dismiss
-    @FocusState private var focusedQuality: String?
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            Text("Качество по умолчанию").font(.title2.bold())
-            ForEach(QualityPreference.options, id: \.self) { option in
-                Button {
-                    QualityPreference.current = option
-                    selection = option
-                    dismiss()
-                } label: {
-                    HStack {
-                        Text(
-                            option == "Лучшее"
-                                ? String(
-                                    localized: "Лучшее",
-                                    bundle: AppLanguage.bundle,
-                                    locale: AppLanguage.locale
-                                ) : option
-                        )
-                        Spacer()
-                        if option == selection { Image(systemName: "checkmark") }
-                    }
-                }
-                .focused($focusedQuality, equals: option)
-            }
-            Button("Cancel") { dismiss() }
-        }
-        .frame(width: 650)
-        .padding(60)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(.background)
-        .onAppear { focusedQuality = selection }
-        .onExitCommand { dismiss() }
+private struct SettingsOptions<Option: Hashable>: View {
+    private enum FocusTarget: Hashable {
+        case option(Option)
+        case cancel
     }
-}
 
-private struct LanguageSelectionView: View {
-    @Environment(\.dismiss) private var dismiss
-    @FocusState private var focusedLanguage: AppLanguage?
+    let title: LocalizedStringKey
+    let options: [Option]
+    let selection: Option
+    let label: (Option) -> String
+    let select: (Option) -> Void
+    let close: () -> Void
+    let leave: () -> Void
+
+    @FocusState private var focusedOption: FocusTarget?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 22) {
-            Text("Language").font(.title2.bold())
-            ForEach(AppLanguage.allCases) { language in
+        SettingsGroup(title) {
+            ForEach(options, id: \.self) { option in
                 Button {
-                    dismiss()
-                    AppLanguage.current = language
+                    select(option)
                 } label: {
                     HStack {
-                        Text(language.title)
+                        Text(label(option))
                         Spacer()
-                        if language == AppLanguage.current { Image(systemName: "checkmark") }
+                        if option == selection {
+                            Image(systemName: "checkmark")
+                                .accessibilityHidden(true)
+                        }
                     }
+                    .font(.system(size: 23, weight: .medium))
                 }
-                .focused($focusedLanguage, equals: language)
+                .focused($focusedOption, equals: .option(option))
+                .accessibilityAddTraits(option == selection ? .isSelected : [])
             }
-            Button("Отмена") { dismiss() }
+
+            Button(action: close) {
+                SettingsLabel("Отмена", icon: "xmark")
+            }
+            .focused($focusedOption, equals: .cancel)
         }
-        .frame(width: 650)
-        .padding(60)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(.background)
-        .onAppear { focusedLanguage = AppLanguage.current }
-        .onExitCommand { dismiss() }
+        .defaultFocus($focusedOption, .option(selection))
+        .task {
+            await Task.yield()
+            guard !Task.isCancelled else { return }
+            focusedOption = .option(selection)
+        }
+        .onChange(of: focusedOption) { previous, current in
+            if previous != nil, current == nil { leave() }
+        }
+        .onExitCommand(perform: close)
     }
 }
