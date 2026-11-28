@@ -21,7 +21,6 @@ struct SettingsView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @FocusState private var aboutCloseFocused: Bool
     @State private var parentalSheet: ParentalSheet.Mode?
-    @State private var showsTour = false
 
     static var mirrorHint: String {
         String(
@@ -59,7 +58,6 @@ struct SettingsView: View {
         .fullScreenCover(item: $parentalSheet) { mode in
             ParentalSheet(mode: mode)
         }
-        .fullScreenCover(isPresented: $showsTour) { OnboardingView() }
         .confirmationDialog("Выйти из аккаунта?", isPresented: $confirmLogout) {
             Button("Выйти", role: .destructive) { Task { await auth.logout() } }
         }
@@ -220,11 +218,6 @@ struct SettingsView: View {
 
     private var helpSettings: some View {
         SettingsGroup("Справка") {
-            Button {
-                showsTour = true
-            } label: {
-                SettingsLabel("Знакомство с REZKA", icon: "play.circle", disclosure: true)
-            }
             Button {
                 showAbout = true
             } label: {

@@ -343,11 +343,6 @@ final class RezkaClient {
         try RezkaParser.person(in: try await document(url(path)), base: baseURL)
     }
 
-    /// The account's nickname, from the profile settings page.
-    func accountName() async throws -> String? {
-        try RezkaParser.accountName(in: try await document(url("settings/")))
-    }
-
     /// Votes for a title from 1 to 10, as the stars on a details page do, and returns the new average.
     /// The site takes one vote per account.
     func rate(postId: String, value: Int) async throws -> SiteRating {

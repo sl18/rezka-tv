@@ -345,16 +345,6 @@ enum RezkaParser {
         )
     }
 
-    /// "Никнейм" on the profile settings page: a label followed by a plain `div` with the name.
-    static func accountName(in doc: Document) throws -> String? {
-        for group in try doc.select(".b-profile_input-group").array()
-        where try group.select("label").first()?.text() == "Никнейм" {
-            // `select` would match the group itself, which is a `div` too.
-            return try group.children().array().first { $0.tagName() == "div" }?.text().nonEmpty
-        }
-        return nil
-    }
-
     /// "Оцени фильм: ★★★★★ 8.62 (4836)" under the title. The 1–10 links are there only until the account votes.
     private static func siteRating(in doc: Document) throws -> SiteRating? {
         guard let block = try doc.select(".b-post__rating").first(),

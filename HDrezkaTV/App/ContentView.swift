@@ -6,8 +6,6 @@ struct ContentView: View {
     @Environment(\.scenePhase) private var scenePhase
     @AppStorage(Mirror.storageKey) private var mirror: String?
     @State private var updates = UpdatesModel()
-    @AppStorage("onboardingSeen") private var onboardingSeen = false
-    @State private var showsTour = false
     @State private var path = NavigationPath()
     @State private var searchRequest = 0
     @FocusState private var entryFocused: Bool
@@ -24,7 +22,7 @@ struct ContentView: View {
                 importantUpdatesCount: updates.todayImportantCount,
                 onEnter: { sidebarEntryCount += 1 },
                 onExit: {
-                    if path.isEmpty, !showsTour, scenePhase == .active {
+                    if path.isEmpty, scenePhase == .active {
                         requestedEntryVisit = sidebarEntryCount
                     }
                 },
@@ -54,7 +52,7 @@ struct ContentView: View {
             // Let the directional focus update finish before choosing the section's first control.
             await Task.yield()
             guard !Task.isCancelled, requestedEntryVisit == sidebarEntryCount,
-                  path.isEmpty, !showsTour, scenePhase == .active else { return }
+                  path.isEmpty, scenePhase == .active else { return }
             if selectedSection == .continueWatching {
                 continueEntryRequest += 1
             } else {
@@ -74,10 +72,6 @@ struct ContentView: View {
         }
         .onReceive(NotificationCenter.default.publisher(for: .bookmarksChanged)) { _ in
             if homeSample == nil { Task { await updates.refreshBookmarks() } }
-        }
-        .fullScreenCover(isPresented: $showsTour) { OnboardingView() }
-        .onAppear {
-            if homeSample == nil, !onboardingSeen { showsTour = true }
         }
     }
 

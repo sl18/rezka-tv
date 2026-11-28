@@ -207,16 +207,6 @@
         }
       }
     },
-    "0+, 6+, 12+ или 16+. Всё, что старше, скрыто и не запускается." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "0+, 6+, 12+ or 16+. Anything older is hidden and won't play."
-          }
-        }
-      }
-    },
     "3 серии одного сериала за день." : {
       "localizations" : {
         "en" : {
@@ -413,23 +403,6 @@
         }
       }
     },
-    "Cancel" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cancel"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Отмена"
-          }
-        }
-      }
-    },
     "Email" : {
       "localizations" : {
         "en" : {
@@ -509,26 +482,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "IMDb %@+"
-          }
-        }
-      }
-    },
-    "IMDb от 7" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "IMDb 7+"
-          }
-        }
-      }
-    },
-    "IMDb, Кинопоиск, ваша оценка и лайки отзывам долгим нажатием." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "IMDb, Kinopoisk, your rating, and review likes with a long press."
           }
         }
       }
@@ -621,16 +574,6 @@
         }
       }
     },
-    "PIN-код" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "PIN"
-          }
-        }
-      }
-    },
     "PIN-коды не совпадают. Придумайте PIN-код заново." : {
       "localizations" : {
         "en" : {
@@ -670,26 +613,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "REZKA for aTV"
-          }
-        }
-      }
-    },
-    "REZKA не связана с HDrezka и не является её официальным клиентом." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "REZKA is not affiliated with HDrezka and is not its official client."
-          }
-        }
-      }
-    },
-    "REZKA ничего не размещает и не хранит. Фильмы, сериалы, постеры и описания принадлежат правообладателям." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "REZKA hosts and stores nothing. Movies, series, posters and descriptions belong to their rights holders."
           }
         }
       }
@@ -812,16 +735,6 @@
         }
       }
     },
-    "Автор не поощряет какую-либо незаконную деятельность." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The author does not encourage any illegal activity."
-          }
-        }
-      }
-    },
     "Азиатский тур" : {
       "localizations" : {
         "en" : {
@@ -848,16 +761,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Account"
-          }
-        }
-      }
-    },
-    "Актёры и трейлер" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cast and Trailer"
           }
         }
       }
@@ -912,16 +815,6 @@
         }
       }
     },
-    "Барабан из постеров крутится и останавливается на фильме." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A reel of posters spins and stops on a movie."
-          }
-        }
-      }
-    },
     "Без анимации" : {
       "localizations" : {
         "en" : {
@@ -938,26 +831,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Untitled"
-          }
-        }
-      }
-    },
-    "Бесплатно" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Free"
-          }
-        }
-      }
-    },
-    "Боковое меню" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Side Menu"
           }
         }
       }
@@ -1002,16 +875,6 @@
         }
       }
     },
-    "Больше, чем на сайте" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "More Than the Site"
-          }
-        }
-      }
-    },
     "В день выхода" : {
       "localizations" : {
         "en" : {
@@ -1038,16 +901,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bookmark"
-          }
-        }
-      }
-    },
-    "В меню плеера. Качество по умолчанию выбирается в Настройках." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In the player's menu. The default quality is set in Settings."
           }
         }
       }
@@ -1098,16 +951,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your rating: %lld"
-          }
-        }
-      }
-    },
-    "Ваши данные у вас" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your Data Stays Yours"
           }
         }
       }
@@ -1202,16 +1045,6 @@
         }
       }
     },
-    "Включается сама после конца серии или из меню плеера." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Starts by itself when an episode ends, or from the player's menu."
-          }
-        }
-      }
-    },
     "Включить детский режим…" : {
       "localizations" : {
         "en" : {
@@ -1223,6 +1056,7 @@
       }
     },
     "Возраст" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1268,17 +1102,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sign In on the TV"
-          }
-        }
-      }
-    },
-    "Воспроизведение" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Playback"
           }
         }
       }
@@ -1333,16 +1156,6 @@
         }
       }
     },
-    "Всё о фильме или сериале на одной странице." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Everything about a movie or series on one page."
-          }
-        }
-      }
-    },
     "Все страны" : {
       "localizations" : {
         "en" : {
@@ -1359,16 +1172,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "All Franchise Parts"
-          }
-        }
-      }
-    },
-    "Всё, что есть на сайте, в разделах бокового меню." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Everything the site has, in the side menu's sections."
           }
         }
       }
@@ -1489,16 +1292,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choose the age up to which movies and series are shown."
-          }
-        }
-      }
-    },
-    "Выбор озвучки, её сезоны и какую выбирают зрители." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pick a voice-over, see its seasons and which one viewers choose."
           }
         }
       }
@@ -1643,16 +1436,6 @@
         }
       }
     },
-    "Годы" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Years"
-          }
-        }
-      }
-    },
     "голос" : {
       "localizations" : {
         "en" : {
@@ -1709,26 +1492,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Episode Schedule"
-          }
-        }
-      }
-    },
-    "График по месяцам и календарь просмотров, как вклады на GitHub." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A chart by month and a watching calendar like GitHub's contributions."
-          }
-        }
-      }
-    },
-    "Далее" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Next"
           }
         }
       }
@@ -1829,16 +1592,6 @@
         }
       }
     },
-    "Для себя" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Made for Myself"
-          }
-        }
-      }
-    },
     "Для этой озвучки нет доступных видео. Попробуйте другую озвучку." : {
       "localizations" : {
         "en" : {
@@ -1909,32 +1662,12 @@
         }
       }
     },
-    "Добро пожаловать в REZKA" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Welcome to REZKA"
-          }
-        }
-      }
-    },
     "Доверился судьбе" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Trust Fate"
-          }
-        }
-      }
-    },
-    "Долгое нажатие" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Long Press"
           }
         }
       }
@@ -2149,26 +1882,6 @@
         }
       }
     },
-    "Если PIN забыт, поможет код, который показывается один раз." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "If the PIN is forgotten, the code shown once will help."
-          }
-        }
-      }
-    },
-    "Если сайт не открывается, найдите рабочее зеркало в Настройках." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "If the site won't open, find a working mirror in Settings."
-          }
-        }
-      }
-    },
     "Есть сезон %@" : {
       "localizations" : {
         "en" : {
@@ -2235,26 +1948,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Loading, please wait…"
-          }
-        }
-      }
-    },
-    "Загрузка" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Loading"
-          }
-        }
-      }
-    },
-    "Задержите фокус на постере, и рядом появятся рейтинг и описание." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rest the focus on a poster to see its rating and description beside it."
           }
         }
       }
@@ -2349,32 +2042,12 @@
         }
       }
     },
-    "Зеркала" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mirrors"
-          }
-        }
-      }
-    },
     "Зеркало сайта" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Site Mirror"
-          }
-        }
-      }
-    },
-    "Знакомство с REZKA" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "REZKA Tour"
           }
         }
       }
@@ -2425,16 +2098,6 @@
         }
       }
     },
-    "Изменить или выключить режим можно только с PIN-кодом." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Only the PIN can change or turn off Kid Mode."
-          }
-        }
-      }
-    },
     "Изменить или выключить…" : {
       "localizations" : {
         "en" : {
@@ -2461,16 +2124,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Or Enter It Here"
-          }
-        }
-      }
-    },
-    "Используйте программу на свой страх и риск и соблюдайте законы своей страны." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Use the app at your own risk and follow the laws of your country."
           }
         }
       }
@@ -2505,16 +2158,6 @@
         }
       }
     },
-    "Ищите по названию во вкладке «Поиск»." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Search by title in the Search tab."
-          }
-        }
-      }
-    },
     "Как на сайте: от 1 до 10." : {
       "localizations" : {
         "en" : {
@@ -2541,26 +2184,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Watching Calendar"
-          }
-        }
-      }
-    },
-    "Карточка тайтла" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Title Page"
-          }
-        }
-      }
-    },
-    "Каталог и поиск" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Catalog and Search"
           }
         }
       }
@@ -2611,16 +2234,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kinopoisk"
-          }
-        }
-      }
-    },
-    "Когда не можете выбрать, пусть выберет случай." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "When you can't choose, let chance decide."
           }
         }
       }
@@ -2805,42 +2418,12 @@
         }
       }
     },
-    "Медали" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Medals"
-          }
-        }
-      }
-    },
-    "Медали в стиле Apple Watch за фильмы, сериалы, привычки и страны." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apple Watch style medals for movies, series, habits and countries."
-          }
-        }
-      }
-    },
     "Меньше" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Less"
-          }
-        }
-      }
-    },
-    "Меню" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Menu"
           }
         }
       }
@@ -2945,32 +2528,12 @@
         }
       }
     },
-    "Нажмите влево, чтобы перейти в другой раздел." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Press left to go to another section."
-          }
-        }
-      }
-    },
     "Нажмите, чтобы скрыть спойлер" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Press to hide the spoiler"
-          }
-        }
-      }
-    },
-    "Назад" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Back"
           }
         }
       }
@@ -3011,16 +2574,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Settings"
-          }
-        }
-      }
-    },
-    "Начать" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Get Started"
           }
         }
       }
@@ -3301,26 +2854,6 @@
         }
       }
     },
-    "Неофициальный клиент HDrezka для Apple TV. Быстрый, нативный и с вещами, которых нет на сайте." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "An unofficial HDrezka client for Apple TV. Fast, native, and with things the site doesn't have."
-          }
-        }
-      }
-    },
-    "Несколько вещей, которые пригодятся каждый день." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A few things you'll use every day."
-          }
-        }
-      }
-    },
     "Нет сезона %@" : {
       "localizations" : {
         "en" : {
@@ -3537,42 +3070,12 @@
         }
       }
     },
-    "Отказ от ответственности" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Disclaimer"
-          }
-        }
-      }
-    },
     "Откройте адрес, который сейчас показан на экране Apple TV." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open the address the Apple TV is showing now."
-          }
-        }
-      }
-    },
-    "Открывается снова в Настройках." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Open it again from Settings."
-          }
-        }
-      }
-    },
-    "Открытый код" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Open Source"
           }
         }
       }
@@ -3663,42 +3166,12 @@
         }
       }
     },
-    "Оценки и отзывы" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ratings and Reviews"
-          }
-        }
-      }
-    },
-    "Пара слов от разработчика" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A Word From the Developer"
-          }
-        }
-      }
-    },
     "Пароль" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Password"
-          }
-        }
-      }
-    },
-    "Паспорт" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Passport"
           }
         }
       }
@@ -3819,16 +3292,6 @@
         }
       }
     },
-    "Плеер" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Player"
-          }
-        }
-      }
-    },
     "По дням" : {
       "localizations" : {
         "en" : {
@@ -3879,16 +3342,6 @@
         }
       }
     },
-    "Под названием видно, насколько фильм или серия загрузились для быстрой перемотки." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The line under the title shows how much of the movie or episode has loaded for quick seeking."
-          }
-        }
-      }
-    },
     "Под эти фильтры ничего не нашлось. Попробуйте расширить годы или выбрать другие жанры." : {
       "localizations" : {
         "en" : {
@@ -3919,26 +3372,6 @@
         }
       }
     },
-    "Подборки и закладки" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Collections and Bookmarks"
-          }
-        }
-      }
-    },
-    "Подборки сайта и ваши папки закладок." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The site's collections and your bookmark folders."
-          }
-        }
-      }
-    },
     "Поддерживаю!" : {
       "localizations" : {
         "en" : {
@@ -3959,26 +3392,6 @@
         }
       }
     },
-    "Подсказка на постере" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Poster Info Card"
-          }
-        }
-      }
-    },
-    "Позиция сохраняется и уходит на сайт, так что смотреть можно и на других устройствах." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your position is saved and sent to the site, so you can carry on on other devices too."
-          }
-        }
-      }
-    },
     "Поиск" : {
       "localizations" : {
         "en" : {
@@ -3995,16 +3408,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Show More Reviews"
-          }
-        }
-      }
-    },
-    "Полезные мелочи" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Handy Things"
           }
         }
       }
@@ -4251,16 +3654,6 @@
         }
       }
     },
-    "Правила сайта HDrezka: rezka.ag/rules" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "HDrezka's rules: rezka.ag/rules"
-          }
-        }
-      }
-    },
     "Премьера" : {
       "localizations" : {
         "en" : {
@@ -4307,26 +3700,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apply Mirror"
-          }
-        }
-      }
-    },
-    "Программа предоставляется «как есть», без каких-либо гарантий." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The app is provided “as is”, without any warranty."
-          }
-        }
-      }
-    },
-    "Продолжение" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Resume"
           }
         }
       }
@@ -4393,16 +3766,6 @@
         }
       }
     },
-    "Пропустить" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Skip"
-          }
-        }
-      }
-    },
     "Просмотрено" : {
       "localizations" : {
         "en" : {
@@ -4443,26 +3806,6 @@
         }
       }
     },
-    "Раздел, жанры, страны, годы и рейтинг IMDb." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Section, genres, countries, years and IMDb rating."
-          }
-        }
-      }
-    },
-    "Разделы и жанры" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sections and Genres"
-          }
-        }
-      }
-    },
     "Режиссёр" : {
       "localizations" : {
         "en" : {
@@ -4489,46 +3832,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Retro"
-          }
-        }
-      }
-    },
-    "Родной плеер Apple TV и продолжение с того же места на любом устройстве." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apple TV's own player, and resuming where you stopped on any device."
-          }
-        }
-      }
-    },
-    "Родной плеер Apple TV со всем, что нужно для сериалов." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apple TV's own player with everything series need."
-          }
-        }
-      }
-    },
-    "Рулетка" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Roulette"
-          }
-        }
-      }
-    },
-    "Рулетка, итоги, достижения, кинопаспорт и детский режим." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Roulette, Recap, achievements, the film passport and Kid Mode."
           }
         }
       }
@@ -4701,16 +4004,6 @@
         }
       }
     },
-    "Сезоны и график" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seasons and Schedule"
-          }
-        }
-      }
-    },
     "Сейчас" : {
       "localizations" : {
         "en" : {
@@ -4767,16 +4060,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Series"
-          }
-        }
-      }
-    },
-    "Серии с прогрессом, даты выхода и отметки «просмотрено»." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Episodes with progress, air dates and watched marks."
           }
         }
       }
@@ -4847,26 +4130,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "How many movies do you want to watch this year?"
-          }
-        }
-      }
-    },
-    "Сколько фильмов хотите посмотреть и как идёте по плану." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "How many movies you want to watch and how you're doing."
-          }
-        }
-      }
-    },
-    "Сколько, когда и что вы смотрели в REZKA." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "How much, when and what you watched in REZKA."
           }
         }
       }
@@ -4983,16 +4246,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Watch on New Year's Eve night."
-          }
-        }
-      }
-    },
-    "Смотрите на большом экране" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Watch on the Big Screen"
           }
         }
       }
@@ -5147,16 +4400,6 @@
         }
       }
     },
-    "Спокойствие, если телевизор смотрят дети. Включается в Настройках." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Peace of mind when kids watch the TV. Turn it on in Settings."
-          }
-        }
-      }
-    },
     "Справка" : {
       "localizations" : {
         "en" : {
@@ -5183,16 +4426,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "This Link Has Expired"
-          }
-        }
-      }
-    },
-    "Статистика и достижения хранятся только на этом Apple TV." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stats and achievements stay on this Apple TV only."
           }
         }
       }
@@ -5233,16 +4466,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Countries in the passport: %lld"
-          }
-        }
-      }
-    },
-    "Страницы режиссёров и актёров, трейлер в YouTube или по QR-коду." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Directors' and actors' pages, and the trailer in YouTube or by QR code."
           }
         }
       }
@@ -5293,16 +4516,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Subtitles"
-          }
-        }
-      }
-    },
-    "Субтитры, скорость, качество" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Subtitles, Speed, Quality"
           }
         }
       }
@@ -5393,22 +4606,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "This title has no trailer."
-          }
-        }
-      }
-    },
-    "Уберёт постер из «Продолжить просмотр» и поставит лайк отзыву." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Removes a poster from Continue Watching and likes a review."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Уберёт постер из «Досмотреть» и поставит лайк отзыву."
           }
         }
       }
@@ -5579,42 +4776,12 @@
         }
       }
     },
-    "Фильмы, сериалы, мультфильмы, аниме, передачи и шоу. Жанры и лучшие по годам." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Movies, series, cartoons, anime and shows. Genres and the best by year."
-          }
-        }
-      }
-    },
-    "Фильтры" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Filters"
-          }
-        }
-      }
-    },
     "Финал" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Finale"
-          }
-        }
-      }
-    },
-    "Франшиза" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Franchise"
           }
         }
       }
@@ -5659,16 +4826,6 @@
         }
       }
     },
-    "Цель" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Goal"
-          }
-        }
-      }
-    },
     "Цель 12 значит фильм в месяц, 52 значит фильм в неделю. Считаются фильмы, мультфильмы и аниме без серий, досмотренные в REZKA." : {
       "localizations" : {
         "en" : {
@@ -5709,16 +4866,6 @@
         }
       }
     },
-    "Цель на год" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yearly Goal"
-          }
-        }
-      }
-    },
     "Часть %@" : {
       "localizations" : {
         "en" : {
@@ -5735,16 +4882,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hours"
-          }
-        }
-      }
-    },
-    "Часы и календарь" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hours and Calendar"
           }
         }
       }
@@ -5849,16 +4986,6 @@
         }
       }
     },
-    "Штампы стран, золотые визы и вид на жительство." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Country stamps, gold visas and residence permits."
-          }
-        }
-      }
-    },
     "Штампы Швеции, Норвегии, Дании, Финляндии и Исландии." : {
       "localizations" : {
         "en" : {
@@ -5919,16 +5046,6 @@
         }
       }
     },
-    "Это знакомство" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This Tour"
-          }
-        }
-      }
-    },
     "Этот тайтл недоступен в детском режиме." : {
       "localizations" : {
         "en" : {
@@ -5955,16 +5072,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "I've Written It Down"
-          }
-        }
-      }
-    },
-    "Я сделал REZKA для себя, потому что сам смотрю через неё фильмы и сериалы каждый день. Буду рад, если приложение пригодится и вам. Только, пожалуйста, помните о правилах сайта." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "I made REZKA for myself, because I watch movies and series with it every day. I'd be glad if it comes in handy for you too. Just please keep the site's rules in mind."
           }
         }
       }

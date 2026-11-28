@@ -1,7 +1,7 @@
 import Foundation
 import Observation
 
-/// Earns the achievements in «Итоги» from what is watched in REZKA on this Mac. Saved positions are
+/// Earns the achievements in «Итоги» from what is watched in REZKA on this Apple TV. Saved positions are
 /// pruned and «Итоги» keep only time, so it keeps its own ledger of the films and episodes watched to
 /// the end, roulette spins and the franchises seen; the rest comes from «Итоги» and the yearly goal.
 /// Kept in the app's settings, like «Итоги».
@@ -35,7 +35,7 @@ final class AchievementTracker {
     /// Origin tags the site files among genres.
     private static let notGenres: Set<String> = ["Зарубежные", "Русские", "Украинские"]
 
-    struct Ledger: Codable {
+    private struct Ledger: Codable {
         /// Titles without episodes by post id: when first watched to the end.
         var films: [String: Date] = [:]
         /// Episodes by `key(_:_:_:)`: when first watched to the end.
@@ -95,8 +95,7 @@ final class AchievementTracker {
     }
 
     /// Films, cartoons and anime films watched to the end within the interval, the latest first: what
-    /// the yearly goal counts. Kept here rather than read off saved positions, so a file of «Итоги»
-    /// carries it to another Mac.
+    /// the yearly goal counts. Kept separately because old saved positions may have been pruned.
     func finishedFilms(in interval: DateInterval) -> [FinishedFilm] {
         (ledger.filmsLast ?? ledger.films)
             .filter { interval.contains($0.value) }
@@ -334,37 +333,6 @@ final class AchievementTracker {
             set("franchise", 1, 1)
         }
         return result
-    }
-
-    // MARK: Export and import
-
-    /// What a file of «Итоги» carries of the achievements.
-    struct Archive: Codable {
-        var earned: [String: Date]
-        var ledger: Ledger
-    }
-
-    var archive: Archive { Archive(earned: earned, ledger: ledger) }
-
-    /// Takes in achievements from a file: each with the earlier date, the ledger's counts at the larger.
-    /// Whatever the two records together earn is awarded quietly, with no banner for each.
-    func merge(_ archive: Archive) {
-        start()
-        let known = Set(Achievement.all.map(\.id))
-        earned.merge(archive.earned.filter { known.contains($0.key) }, uniquingKeysWith: min)
-        if let data = try? JSONEncoder().encode(earned) { UserDefaults.standard.set(data, forKey: Self.earnedKey) }
-        let other = archive.ledger
-        ledger.films.merge(other.films, uniquingKeysWith: min)
-        ledger.filmsLast = (ledger.filmsLast ?? ledger.films).merging(other.filmsLast ?? other.films, uniquingKeysWith: max)
-        ledger.episodes.merge(other.episodes, uniquingKeysWith: min)
-        ledger.spins = max(ledger.spins, other.spins)
-        ledger.picks.merge(other.picks, uniquingKeysWith: max)
-        for franchise in other.franchises where !ledger.franchises.contains(where: { Set($0) == Set(franchise) }) {
-            ledger.franchises.append(franchise)
-        }
-        ledger.bookmarks = max(ledger.bookmarks, other.bookmarks)
-        save()
-        evaluate(announce: false)
     }
 
     private func award(_ id: String, announce: Bool = true) {

@@ -1,7 +1,7 @@
 import Foundation
 import Observation
 
-/// What has been watched in REZKA on this Mac, for «Итоги»: seconds of video by day and title, and
+/// What has been watched in REZKA on this Apple TV, for «Итоги»: seconds of video by day and title, and
 /// what each title is. Counted in the player as the video plays, so it covers only this app here;
 /// at 2× an hour of watching counts as two hours of film. Kept in the app's own settings only.
 @MainActor
@@ -30,7 +30,7 @@ final class WatchStats {
     private static let daysKey = "watchStats.days.v2"
     private static let titlesKey = "watchStats.titles.v2"
     private static let dubsKey = "watchStats.dubs.v1"
-    /// The first version also took in this Mac's saved positions, which held test plays too.
+    /// The first version also took in this device's saved positions, which held test plays too.
     private static let droppedKeys = ["watchStats.days.v1", "watchStats.titles.v1", "watchStats.backfilled"]
     private var lastPersist = Date.distantPast
 
@@ -64,15 +64,6 @@ final class WatchStats {
         persist()
     }
 
-    /// Takes in «Итоги» from a file: for each day, title and dub the longer of the two times, so nothing
-    /// here shrinks and reading the same file twice changes nothing.
-    func merge(days newDays: [String: [String: Double]], titles newTitles: [String: Title], dubs newDubs: [String: [String: Double]]) {
-        for (day, values) in newDays { days[day, default: [:]].merge(values, uniquingKeysWith: max) }
-        for (day, values) in newDubs { dubs[day, default: [:]].merge(values, uniquingKeysWith: max) }
-        titles.merge(newTitles) { current, new in current.countries == nil ? new : current }
-        persist()
-    }
-
     func persist() {
         lastPersist = Date()
         if let data = try? JSONEncoder().encode(days) { UserDefaults.standard.set(data, forKey: Self.daysKey) }
@@ -97,7 +88,7 @@ final class WatchStats {
     static let firstDay = date(ofDay: "2026-11-01") ?? .distantPast
 }
 
-/// How many films to watch in a year, set in «Итоги»; kept with them, on this Mac only.
+/// How many films to watch in a year, set in «Итоги»; kept with them, on this Apple TV only.
 enum WatchGoal {
     private static let key = "watchGoals"
 
@@ -110,10 +101,5 @@ enum WatchGoal {
         var goals = all
         goals[String(year)] = films
         UserDefaults.standard.set(goals, forKey: key)
-    }
-
-    /// Goals from a file, for the years that have none here.
-    static func merge(_ goals: [String: Int]) {
-        UserDefaults.standard.set(all.merging(goals) { current, _ in current }, forKey: key)
     }
 }
