@@ -49,12 +49,15 @@ extension View {
 
 /// A row in a panel: no platter of its own, a soft highlight under the focus.
 struct RowButtonStyle: ButtonStyle {
+    var focusScale: CGFloat = 1.03
+
     func makeBody(configuration: Configuration) -> some View {
-        Row(configuration: configuration)
+        Row(configuration: configuration, focusScale: focusScale)
     }
 
     private struct Row: View {
         let configuration: Configuration
+        let focusScale: CGFloat
         @Environment(\.isFocused) private var isFocused
 
         var body: some View {
@@ -62,7 +65,7 @@ struct RowButtonStyle: ButtonStyle {
                 .padding(.horizontal, 18)
                 .padding(.vertical, 12)
                 .background(isFocused ? Brand.focused : .clear, in: RoundedRectangle(cornerRadius: 20))
-                .scaleEffect(configuration.isPressed ? 0.98 : isFocused ? 1.03 : 1)
+                .scaleEffect(configuration.isPressed ? 0.98 : isFocused ? focusScale : 1)
                 .animation(.easeOut(duration: 0.15), value: isFocused)
         }
     }

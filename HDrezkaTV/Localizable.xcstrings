@@ -1,56 +1,6 @@
 {
   "sourceLanguage" : "ru",
   "strings" : {
-    "%lld series today" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld series today"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Сериалов сегодня: %lld"
-          }
-        }
-      }
-    },
-    "%lld from Continue Watching" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld from Continue Watching"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld в процессе"
-          }
-        }
-      }
-    },
-    "%lld from Bookmarks" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld from Bookmarks"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld в закладках"
-          }
-        }
-      }
-    },
     "[спойлер]" : {
       "localizations" : {
         "en" : {
@@ -177,6 +127,56 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld"
+          }
+        }
+      }
+    },
+    "%lld from Bookmarks" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld from Bookmarks"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld в закладках"
+          }
+        }
+      }
+    },
+    "%lld from Continue Watching" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld from Continue Watching"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld в процессе"
+          }
+        }
+      }
+    },
+    "%lld series today" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld series today"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сериалов сегодня: %lld"
           }
         }
       }
@@ -593,6 +593,16 @@
         }
       }
     },
+    "OK" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        }
+      }
+    },
     "Only Important" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -606,16 +616,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Только важное"
-          }
-        }
-      }
-    },
-    "OK" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "OK"
           }
         }
       }
@@ -1272,6 +1272,7 @@
       }
     },
     "Воспроизведение" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4289,6 +4290,16 @@
         }
       }
     },
+    "Приложение" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App"
+          }
+        }
+      }
+    },
     "Применить зеркало" : {
       "localizations" : {
         "en" : {
@@ -5141,6 +5152,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Peace of mind when kids watch the TV. Turn it on in Settings."
+          }
+        }
+      }
+    },
+    "Справка" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Help"
           }
         }
       }

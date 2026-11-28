@@ -1,28 +1,45 @@
 import SwiftUI
 
-/// Settings → «Детский режим»: what it does, its level, and the way in and out. The settings form shows
-/// the steps: a section inside a form presents nothing on tvOS.
+/// The controls and current age limit shown in Settings.
 struct ParentalSection: View {
     @Binding var sheet: ParentalSheet.Mode?
     private let parental = ParentalControl.shared
 
     var body: some View {
-        Section {
-            if parental.isUnreadable {
-                Label("Не удалось прочитать настройки детского режима из связки ключей, поэтому включён самый строгий уровень.",
-                      systemImage: "exclamationmark.triangle.fill")
-                    .foregroundStyle(.orange)
-                Button("Повторить", action: parental.load)
-            } else if let limit = parental.limit {
-                LabeledContent("Возраст", value: String(localized: "до \(limit.title)", bundle: AppLanguage.bundle, locale: AppLanguage.locale))
-                Button("Изменить или выключить…") { sheet = .manage }
-            } else {
-                Button("Включить детский режим…") { sheet = .setup }
+        VStack(alignment: .leading, spacing: 10) {
+            SettingsGroup("Детский режим") {
+                if parental.isUnreadable {
+                    Label("Не удалось прочитать настройки детского режима из связки ключей, поэтому включён самый строгий уровень.",
+                          systemImage: "exclamationmark.triangle.fill")
+                        .font(.system(size: 20))
+                        .foregroundStyle(.orange)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(18)
+                    Button(action: parental.load) {
+                        SettingsLabel("Повторить", icon: "arrow.clockwise")
+                    }
+                } else if let limit = parental.limit {
+                    Button {
+                        sheet = .manage
+                    } label: {
+                        SettingsLabel(
+                            "Изменить или выключить…", icon: "lock.shield",
+                            value: String(localized: "до \(limit.title)", bundle: AppLanguage.bundle, locale: AppLanguage.locale),
+                            disclosure: true
+                        )
+                    }
+                } else {
+                    Button {
+                        sheet = .setup
+                    } label: {
+                        SettingsLabel("Включить детский режим…", icon: "lock.shield", disclosure: true)
+                    }
+                }
             }
-        } header: {
-            Text("Детский режим")
-        } footer: {
             Text("Скрывает фильмы и сериалы старше выбранного возраста и отзывы, не даёт их смотреть. Изменить или выключить его можно только с PIN-кодом.")
+                .font(.system(size: 18))
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, 4)
         }
     }
 }

@@ -28,121 +28,32 @@ struct SettingsView: View {
     }
 
     var body: some View {
-        Form {
-            Section("Language") {
-                Button {
-                    showLanguage = true
-                } label: {
-                    LabeledContent("Language", value: AppLanguage.current.title)
-                }
-                .sectionEntryFocus()
-            }
+        ScrollView {
+            VStack(alignment: .leading, spacing: 26) {
+                Text("Настройки")
+                    .font(.largeTitle.bold())
+                    .accessibilityAddTraits(.isHeader)
 
-            Section("Аккаунт") {
-                LabeledContent(
-                    "Статус",
-                    value: auth.isLoggedIn
-                        ? String(
-                            localized: "Вход выполнен",
-                            bundle: AppLanguage.bundle,
-                            locale: AppLanguage.locale
-                        )
-                        : String(
-                            localized: "Не выполнен вход",
-                            bundle: AppLanguage.bundle,
-                            locale: AppLanguage.locale
-                        )
-                )
-                LabeledContent(
-                    "Подписка",
-                    value: auth.isPremium
-                        ? "HDrezka Premium"
-                        : String(
-                            localized: "Обычный аккаунт",
-                            bundle: AppLanguage.bundle,
-                            locale: AppLanguage.locale
-                        )
-                )
-                Button("Выйти из аккаунта", role: .destructive) { confirmLogout = true }
-            }
-
-            Section {
-                TextField("https://rezka.fi", text: $mirror)
-                    .keyboardType(.URL)
-                    .textInputAutocapitalization(.never)
-                    .autocorrectionDisabled()
-                    .onSubmit(applyMirror)
-                Button("Применить зеркало", action: applyMirror)
-                Button {
-                    Task { await findMirrors() }
-                } label: {
-                    HStack {
-                        Text(isSearchingMirrors ? "Ищем рабочие зеркала…" : "Найти рабочее зеркало")
-                        if isSearchingMirrors {
-                            Spacer()
-                            ProgressView()
-                        }
+                HStack(alignment: .top, spacing: 32) {
+                    VStack(alignment: .leading, spacing: 26) {
+                        interfaceSettings
+                        accountSettings
+                        ParentalSection(sheet: $parentalSheet)
                     }
-                }
-                .disabled(isSearchingMirrors)
-                ForEach(foundMirrors, id: \.self) { url in
-                    Button {
-                        apply(url)
-                    } label: {
-                        LabeledContent(
-                            url.host() ?? url.absoluteString,
-                            value: url == Mirror.current
-                                ? String(
-                                    localized: "Текущее",
-                                    bundle: AppLanguage.bundle,
-                                    locale: AppLanguage.locale
-                                )
-                                : String(
-                                    localized: "Выбрать",
-                                    bundle: AppLanguage.bundle,
-                                    locale: AppLanguage.locale
-                                )
-                        )
+                    .frame(maxWidth: .infinity, alignment: .leading)
+
+                    VStack(alignment: .leading, spacing: 26) {
+                        mirrorSettings
+                        helpSettings
                     }
-                }
-            } header: {
-                Text("Зеркало сайта")
-            } footer: {
-                Text(
-                    mirrorStatus ?? Self.mirrorHint + " "
-                        + String(
-                            localized: "Сессия перенесётся на новое зеркало.",
-                            bundle: AppLanguage.bundle,
-                            locale: AppLanguage.locale
-                        )
-                )
-            }
-
-            Section("Воспроизведение") {
-                Button {
-                    quality = QualityPreference.current
-                    showQuality = true
-                } label: {
-                    LabeledContent(
-                        "Качество по умолчанию",
-                        value: quality == "Лучшее"
-                            ? String(
-                                localized: "Лучшее",
-                                bundle: AppLanguage.bundle,
-                                locale: AppLanguage.locale
-                            ) : quality
-                    )
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
-
-            ParentalSection(sheet: $parentalSheet)
-
-            Section {
-                Button("Знакомство с REZKA") { showsTour = true }
-                Button("О приложении") { showAbout = true }
-            }
+            .frame(maxWidth: 1480, alignment: .leading)
+            .padding(MediaGridLayout.contentInsets)
+            .padding(.vertical, 26)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .navigationTitle("Настройки")
         .onAppear { quality = QualityPreference.current }
         .fullScreenCover(isPresented: $showLanguage) {
             LanguageSelectionView()
@@ -160,6 +71,127 @@ struct SettingsView: View {
         .disabled(showAbout)
         .overlay {
             if showAbout { aboutPopup }
+        }
+    }
+
+    private var interfaceSettings: some View {
+        SettingsGroup("Приложение") {
+            Button {
+                showLanguage = true
+            } label: {
+                SettingsLabel("Language", icon: "globe", value: AppLanguage.current.title, disclosure: true)
+            }
+            .sectionEntryFocus()
+
+            Button {
+                quality = QualityPreference.current
+                showQuality = true
+            } label: {
+                SettingsLabel("Качество по умолчанию", icon: "play.rectangle", value: qualityTitle, disclosure: true)
+            }
+        }
+    }
+
+    private var qualityTitle: String {
+        guard quality == "Лучшее" else { return quality }
+        return String(localized: "Лучшее", bundle: AppLanguage.bundle, locale: AppLanguage.locale)
+    }
+
+    private var accountSettings: some View {
+        SettingsGroup("Аккаунт") {
+            SettingsLabel(
+                "Статус", icon: "person.crop.circle",
+                value: auth.isLoggedIn
+                    ? String(localized: "Вход выполнен", bundle: AppLanguage.bundle, locale: AppLanguage.locale)
+                    : String(localized: "Не выполнен вход", bundle: AppLanguage.bundle, locale: AppLanguage.locale)
+            )
+            .padding(.horizontal, 18)
+            .padding(.vertical, 12)
+
+            SettingsLabel(
+                "Подписка", icon: "star",
+                value: auth.isPremium
+                    ? "HDrezka Premium"
+                    : String(localized: "Обычный аккаунт", bundle: AppLanguage.bundle, locale: AppLanguage.locale)
+            )
+            .padding(.horizontal, 18)
+            .padding(.vertical, 12)
+
+            Button(role: .destructive) {
+                confirmLogout = true
+            } label: {
+                SettingsLabel("Выйти из аккаунта", icon: "rectangle.portrait.and.arrow.right")
+                    .foregroundStyle(.red)
+            }
+        }
+    }
+
+    private var mirrorSettings: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            SettingsGroup("Зеркало сайта") {
+                TextField("https://rezka.fi", text: $mirror)
+                    .font(.system(size: 22))
+                    .keyboardType(.URL)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .onSubmit(applyMirror)
+                    .padding(.horizontal, 18)
+                    .padding(.vertical, 6)
+
+                Button(action: applyMirror) {
+                    SettingsLabel("Применить зеркало", icon: "checkmark.circle")
+                }
+
+                Button {
+                    Task { await findMirrors() }
+                } label: {
+                    HStack(spacing: 16) {
+                        SettingsLabel(
+                            isSearchingMirrors ? "Ищем рабочие зеркала…" : "Найти рабочее зеркало",
+                            icon: "magnifyingglass"
+                        )
+                        if isSearchingMirrors { ProgressView().controlSize(.small) }
+                    }
+                }
+                .disabled(isSearchingMirrors)
+
+                ForEach(foundMirrors, id: \.self) { url in
+                    Button {
+                        apply(url)
+                    } label: {
+                        SettingsLabel(
+                            Text(verbatim: url.host() ?? url.absoluteString), icon: "link",
+                            value: url == Mirror.current
+                                ? String(localized: "Текущее", bundle: AppLanguage.bundle, locale: AppLanguage.locale)
+                                : String(localized: "Выбрать", bundle: AppLanguage.bundle, locale: AppLanguage.locale)
+                        )
+                    }
+                }
+            }
+
+            Text(mirrorStatus ?? Self.mirrorHint + " " + String(
+                localized: "Сессия перенесётся на новое зеркало.",
+                bundle: AppLanguage.bundle,
+                locale: AppLanguage.locale
+            ))
+                .font(.system(size: 18))
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, 4)
+        }
+    }
+
+    private var helpSettings: some View {
+        SettingsGroup("Справка") {
+            Button {
+                showsTour = true
+            } label: {
+                SettingsLabel("Знакомство с REZKA", icon: "play.circle", disclosure: true)
+            }
+            Button {
+                showAbout = true
+            } label: {
+                SettingsLabel("О приложении", icon: "info.circle", disclosure: true)
+            }
         }
     }
 
@@ -289,6 +321,76 @@ struct SettingsView: View {
                 locale: AppLanguage.locale
             )
         }
+    }
+}
+
+struct SettingsGroup<Content: View>: View {
+    let title: LocalizedStringKey
+    let content: Content
+
+    init(_ title: LocalizedStringKey, @ViewBuilder content: () -> Content) {
+        self.title = title
+        self.content = content()
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(title)
+                .font(.system(size: 21, weight: .semibold))
+                .foregroundStyle(.secondary)
+                .accessibilityAddTraits(.isHeader)
+                .padding(.leading, 4)
+
+            VStack(spacing: 2) {
+                content
+            }
+            .buttonStyle(RowButtonStyle(focusScale: 1))
+            .padding(6)
+            .background(Brand.panel, in: RoundedRectangle(cornerRadius: 18))
+        }
+        .focusSection()
+    }
+}
+
+struct SettingsLabel: View {
+    let title: Text
+    let icon: String
+    let value: String?
+    let disclosure: Bool
+
+    init(_ title: LocalizedStringKey, icon: String, value: String? = nil, disclosure: Bool = false) {
+        self.init(Text(title), icon: icon, value: value, disclosure: disclosure)
+    }
+
+    init(_ title: Text, icon: String, value: String? = nil, disclosure: Bool = false) {
+        self.title = title
+        self.icon = icon
+        self.value = value
+        self.disclosure = disclosure
+    }
+
+    var body: some View {
+        HStack(spacing: 14) {
+            Image(systemName: icon)
+                .frame(width: 28)
+                .accessibilityHidden(true)
+            title.fontWeight(.medium)
+            Spacer(minLength: 20)
+            if let value {
+                Text(value)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+            }
+            if disclosure {
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(.secondary)
+                    .accessibilityHidden(true)
+            }
+        }
+        .font(.system(size: 23))
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
     }
 }
 
