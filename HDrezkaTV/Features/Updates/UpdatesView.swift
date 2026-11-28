@@ -94,6 +94,7 @@ final class UpdatesModel {
             guard generation == bookmarksGeneration, mirror == Mirror.current else { return }
             bookmarkTitleIDs = ids
             bookmarksMirror = mirror
+            AchievementTracker.shared.noteBookmarks(total: ids.count)
         } catch {
             guard !Task.isCancelled, !error.isCancellation, generation == bookmarksGeneration, mirror == Mirror.current else { return }
             bookmarksMirror = nil

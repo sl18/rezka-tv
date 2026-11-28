@@ -191,7 +191,7 @@ final class AchievementTracker {
         evaluate(announce: true)
     }
 
-    /// The bookmark folders have loaded with their sizes.
+    /// The unique titles across all bookmark folders.
     func noteBookmarks(total: Int) {
         start()
         guard total != ledger.bookmarks else { return }
