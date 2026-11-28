@@ -21,7 +21,6 @@ struct ContinueWatchingView: View {
         ScrollViewReader { scroll in
             ScrollView {
                 VStack(alignment: .leading, spacing: 28) {
-                    Text("Продолжить просмотр").font(.largeTitle.bold())
                     if let error {
                         ErrorStateView(error: error) { await load() }
                             .frame(maxWidth: .infinity)

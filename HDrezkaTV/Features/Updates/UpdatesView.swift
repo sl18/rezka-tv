@@ -180,8 +180,6 @@ struct UpdatesView: View {
         let initiallyExpanded = Set(days.prefix(2).map(\.id))
 
         VStack(alignment: .leading, spacing: 20) {
-            Text("Updates").font(.largeTitle.bold())
-
             Toggle("Only Important", isOn: $onlyImportant)
                 .sectionEntryFocus()
                 .fixedSize(horizontal: true, vertical: false)

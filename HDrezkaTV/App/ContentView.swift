@@ -107,7 +107,7 @@ struct ContentView: View {
         case .roulette: RouletteView()
         case let .catalog(section): CatalogView(section: section)
         case .collections: CollectionsView()
-        case .announcements: ListingView(listing: .announcements)
+        case .announcements: ListingView(listing: .announcements, showsTitle: false)
         case .bookmarks: BookmarksView()
         case .stats: StatsView()
         case .settings: SettingsView()

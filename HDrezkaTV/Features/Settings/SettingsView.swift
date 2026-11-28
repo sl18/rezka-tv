@@ -30,10 +30,6 @@ struct SettingsView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 26) {
-                Text("Настройки")
-                    .font(.largeTitle.bold())
-                    .accessibilityAddTraits(.isHeader)
-
                 HStack(alignment: .top, spacing: 32) {
                     VStack(alignment: .leading, spacing: 26) {
                         interfaceSettings

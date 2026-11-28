@@ -150,6 +150,7 @@ struct CatalogView: View {
 /// Any list from the site by path: a collection from the collections tab or a details page, or announcements.
 struct ListingView: View {
     let listing: Listing
+    var showsTitle = true
 
     @State private var filter: CatalogFilter = .last
     @State private var loader = PagedLoader()
@@ -157,8 +158,10 @@ struct ListingView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 50) {
-                Text(listing.title)
-                    .font(.title2.bold())
+                if showsTitle {
+                    Text(listing.title)
+                        .font(.title2.bold())
+                }
                 if listing.isSortable {
                     Picker("Сортировка", selection: $filter) {
                         ForEach(CatalogFilter.allCases) { Text($0.title).tag($0) }
