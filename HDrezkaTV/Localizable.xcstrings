@@ -1436,6 +1436,16 @@
         }
       }
     },
+    "Формат потока" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stream Format"
+          }
+        }
+      }
+    },
     "голос" : {
       "localizations" : {
         "en" : {

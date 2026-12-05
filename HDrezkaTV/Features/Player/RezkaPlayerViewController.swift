@@ -114,7 +114,8 @@ final class RezkaPlayerViewController: AVPlayerViewController {
                     translator: request.translator,
                     seasonId: request.seasonId,
                     episodeId: request.episodeId,
-                    favs: request.favs
+                    favs: request.favs,
+                    format: StreamFormat.current
                 )
                 try Task.checkCancellation()
                 guard let quality = QualityPreference.pick(from: stream.qualities, allowPremium: AuthSession.shared.isPremium) else {

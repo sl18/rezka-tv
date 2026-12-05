@@ -299,6 +299,18 @@ struct SiteRating: Hashable {
     let canVote: Bool
 }
 
+enum StreamFormat: String, CaseIterable {
+    case mp4 = "MP4"
+    case hls = "HLS"
+
+    static let preferenceKey = "preferredStreamFormat"
+    static let defaultFormat: Self = .mp4
+
+    static var current: Self {
+        UserDefaults.standard.string(forKey: preferenceKey).flatMap(Self.init(rawValue:)) ?? defaultFormat
+    }
+}
+
 struct StreamQuality: Identifiable, Hashable {
     let label: String
     let url: URL

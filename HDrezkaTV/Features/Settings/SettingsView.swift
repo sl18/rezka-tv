@@ -2,7 +2,7 @@ import SwiftUI
 
 struct SettingsView: View {
     private enum Options: Equatable {
-        case language, quality
+        case language, quality, format
     }
 
     @Environment(AuthSession.self) private var auth
@@ -13,8 +13,10 @@ struct SettingsView: View {
     @State private var foundMirrors: [URL] = []
     @State private var isSearchingMirrors = false
     @State private var quality = QualityPreference.current
+    @AppStorage(StreamFormat.preferenceKey) private var streamFormat = StreamFormat.defaultFormat
     @State private var openOptions: Options?
     @FocusState private var qualityRowFocused: Bool
+    @FocusState private var formatRowFocused: Bool
     @State private var confirmLogout = false
     @State private var showAbout = false
     @State private var aboutShimmer = false
@@ -83,6 +85,13 @@ struct SettingsView: View {
                 SettingsLabel("Качество по умолчанию", icon: "play.rectangle", value: qualityTitle(quality), disclosure: true)
             }
             .focused($qualityRowFocused)
+
+            Button {
+                openOptions = .format
+            } label: {
+                SettingsLabel("Формат потока", icon: "film", value: streamFormat.rawValue, disclosure: true)
+            }
+            .focused($formatRowFocused)
         }
     }
 
@@ -116,6 +125,19 @@ struct SettingsView: View {
                 close: closeOptions,
                 leave: { if openOptions == options { openOptions = nil } }
             )
+        case .format:
+            SettingsOptions(
+                title: "Формат потока",
+                options: StreamFormat.allCases,
+                selection: streamFormat,
+                label: \.rawValue,
+                select: { format in
+                    streamFormat = format
+                    closeOptions()
+                },
+                close: closeOptions,
+                leave: { if openOptions == options { openOptions = nil } }
+            )
         }
     }
 
@@ -125,6 +147,7 @@ struct SettingsView: View {
         switch openOptions {
         case .language: sectionEntryBinding?.wrappedValue = true
         case .quality: qualityRowFocused = true
+        case .format: formatRowFocused = true
         }
     }
 
