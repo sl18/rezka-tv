@@ -14,6 +14,7 @@ struct SettingsView: View {
     @State private var isSearchingMirrors = false
     @State private var quality = QualityPreference.current
     @AppStorage(StreamFormat.preferenceKey) private var streamFormat = StreamFormat.defaultFormat
+    @AppStorage(FrozenVideoRecovery.key) private var recoversFrozenVideo = false
     @State private var openOptions: Options?
     @FocusState private var qualityRowFocused: Bool
     @FocusState private var formatRowFocused: Bool
@@ -92,6 +93,12 @@ struct SettingsView: View {
                 SettingsLabel("Формат потока", icon: "film", value: streamFormat.rawValue, disclosure: true)
             }
             .focused($formatRowFocused)
+
+            Toggle(isOn: $recoversFrozenVideo) {
+                SettingsLabel("Восстанавливать застывшее видео", icon: "arrow.clockwise.circle")
+            }
+            .padding(.horizontal, 18)
+            .padding(.vertical, 8)
         }
     }
 

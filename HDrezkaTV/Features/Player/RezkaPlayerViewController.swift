@@ -1,4 +1,6 @@
 import AVKit
+import OSLog
+import QuartzCore
 import UIKit
 
 struct PlaybackRequest {
@@ -42,6 +44,14 @@ final class RezkaPlayerViewController: AVPlayerViewController {
     /// Kept for the whole player session, across quality switches and episodes.
     private var speed: Float = 1
 
+    private static let recoveryLog = Logger(subsystem: Bundle.main.bundleIdentifier ?? "HDrezkaTV", category: "VideoRecovery")
+    private static let recoveryWindow: TimeInterval = 120
+    private static let maximumRecoveries = 3
+    private let frozenVideoWatchdog = UserDefaults.standard.bool(forKey: FrozenVideoRecovery.key) ? FrozenVideoWatchdog() : nil
+    private var recoveryAttempts: [TimeInterval] = []
+    private var recoveryGaveUp = false
+    private var isRecovering = false
+
     private static let speedOptions: [Float] = [1, 1.25, 1.5, 1.75, 2]
 
     private let subtitleLabel = UILabel()
@@ -49,6 +59,8 @@ final class RezkaPlayerViewController: AVPlayerViewController {
 
     private var timeObserver: Any?
     private var endObserver: NSObjectProtocol?
+    private var timeJumpObserver: NSObjectProtocol?
+    private var transportObservation: NSKeyValueObservation?
     private var statusObservation: NSKeyValueObservation?
     private var loadedObservation: NSKeyValueObservation?
     /// How much of the video has loaded, for the line under the title; nil until known.
@@ -85,6 +97,12 @@ final class RezkaPlayerViewController: AVPlayerViewController {
         timeObserver = player?.addPeriodicTimeObserver(forInterval: CMTime(seconds: 0.25, preferredTimescale: 600), queue: .main) { [weak self] time in
             MainActor.assumeIsolated { self?.tick(time.seconds) }
         }
+        if frozenVideoWatchdog != nil {
+            transportObservation = player?.observe(\.timeControlStatus, options: [.new]) { [weak self] _, change in
+                guard change.newValue != .playing else { return }
+                DispatchQueue.main.async { self?.frozenVideoWatchdog?.reset() }
+            }
+        }
         load(startAt: request.startPosition)
         AchievementTracker.shared.noteStart()
     }
@@ -98,6 +116,7 @@ final class RezkaPlayerViewController: AVPlayerViewController {
 
     private func load(startAt: Double?) {
         loadTask?.cancel()
+        resetFrozenVideoRecovery()
         finishNoted = false
         lastTickTime = nil
         loadedPercent = nil
@@ -134,16 +153,25 @@ final class RezkaPlayerViewController: AVPlayerViewController {
         }
     }
 
-    private func play(_ quality: StreamQuality, at position: Double, fallback: Bool = false) {
+    private func play(_ quality: StreamQuality, at position: Double, fallback: Bool = false, recovering: Bool = false) {
         self.quality = quality
         usingFallback = fallback
-        pendingSeek = position > 1 ? position : nil
+        isRecovering = recovering
+        pendingSeek = position > (recovering ? 0 : 1) ? position : nil
+        if recovering {
+            player?.pause()
+            loadedPercent = nil
+            lastTickTime = nil
+            showSubtitle(nil)
+            spinner.startAnimating()
+        }
 
         let item = AVPlayerItem(url: fallback ? (quality.fallbackURL ?? quality.url) : quality.url)
         item.externalMetadata = metadata()
+        frozenVideoWatchdog?.attach(to: item, recovering: recovering)
         observe(item)
         player?.replaceCurrentItem(with: item)
-        player?.play()
+        if !recovering { player?.play() }
         loadArtwork(for: item)
     }
 
@@ -158,12 +186,22 @@ final class RezkaPlayerViewController: AVPlayerViewController {
         endObserver = NotificationCenter.default.addObserver(forName: AVPlayerItem.didPlayToEndTimeNotification, object: item, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.itemDidFinish() }
         }
+        if let timeJumpObserver { NotificationCenter.default.removeObserver(timeJumpObserver) }
+        if frozenVideoWatchdog != nil {
+            timeJumpObserver = NotificationCenter.default.addObserver(forName: AVPlayerItem.timeJumpedNotification, object: item, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.frozenVideoWatchdog?.reset() }
+            }
+        }
     }
 
     private func statusChanged(_ item: AVPlayerItem) {
         guard item === player?.currentItem else { return }
         switch item.status {
         case .readyToPlay:
+            if isRecovering {
+                resumeAfterRecovery(item)
+                return
+            }
             spinner.stopAnimating()
             if let pendingSeek {
                 self.pendingSeek = nil
@@ -171,8 +209,9 @@ final class RezkaPlayerViewController: AVPlayerViewController {
             }
         case .failed:
             if !usingFallback, let quality, quality.fallbackURL != nil {
-                play(quality, at: pendingSeek ?? currentPosition, fallback: true)
+                play(quality, at: pendingSeek ?? currentPosition, fallback: true, recovering: isRecovering)
             } else {
+                isRecovering = false
                 spinner.stopAnimating()
                 showError(item.error ?? RezkaError.noStreams)
             }
@@ -256,7 +295,9 @@ final class RezkaPlayerViewController: AVPlayerViewController {
     private func switchQuality(_ option: StreamQuality) {
         guard option != quality else { return }
         QualityPreference.current = option.label
-        play(option, at: currentPosition)
+        let position = pendingSeek ?? currentPosition
+        resetFrozenVideoRecovery()
+        play(option, at: position)
         rebuildMenus()
     }
 
@@ -353,6 +394,76 @@ final class RezkaPlayerViewController: AVPlayerViewController {
         if !cues.isEmpty { showSubtitle(WebVTT.text(at: time, in: cues)) }
         if Date().timeIntervalSince(lastLocalSave) > 5 { recordProgress() }
         countWatched(upTo: time)
+        recoverFrozenVideoIfNeeded(at: time)
+    }
+
+    // MARK: Frozen video
+
+    private func recoverFrozenVideoIfNeeded(at time: Double) {
+        guard let watchdog = frozenVideoWatchdog else { return }
+        guard !isTornDown, !recoveryGaveUp, !isRecovering, !isPreviewClip, pendingSeek == nil,
+              viewIfLoaded?.window?.windowScene?.activationState == .foregroundActive,
+              let player, player.timeControlStatus == .playing, player.currentItem?.status == .readyToPlay else {
+            watchdog.reset()
+            return
+        }
+        guard let position = watchdog.frozenPosition(at: time), let quality else { return }
+        // Some encodes end the video slightly before the audio.
+        guard currentDuration - time > 2, currentDuration - position > FrozenVideoWatchdog.threshold * Double(max(speed, 1)) + 2 else { return }
+
+        let now = CACurrentMediaTime()
+        recoveryAttempts.removeAll { now - $0 >= Self.recoveryWindow }
+        guard recoveryAttempts.count < Self.maximumRecoveries else {
+            recoveryGaveUp = true
+            Self.recoveryLog.error("Video stopped producing frames at \(position, privacy: .public)s after three reloads")
+            showRecoveryLimit()
+            return
+        }
+
+        recoveryAttempts.append(now)
+        let fallback = recoveryAttempts.count > 1 && quality.fallbackURL != nil ? !usingFallback : usingFallback
+        Self.recoveryLog.notice("Reloading frozen video at \(position, privacy: .public)s; attempt \(self.recoveryAttempts.count)")
+        play(quality, at: max(position, 0), fallback: fallback, recovering: true)
+    }
+
+    private func resumeAfterRecovery(_ item: AVPlayerItem) {
+        guard let pendingSeek else {
+            finishRecovery(item)
+            return
+        }
+        player?.seek(to: CMTime(seconds: pendingSeek, preferredTimescale: 600)) { [weak self, weak item] _ in
+            DispatchQueue.main.async {
+                guard let item else { return }
+                self?.finishRecovery(item)
+            }
+        }
+    }
+
+    private func finishRecovery(_ item: AVPlayerItem) {
+        guard !isTornDown, isRecovering, item === player?.currentItem else { return }
+        pendingSeek = nil
+        isRecovering = false
+        frozenVideoWatchdog?.reset()
+        spinner.stopAnimating()
+        player?.play()
+    }
+
+    private func resetFrozenVideoRecovery() {
+        isRecovering = false
+        recoveryGaveUp = false
+        recoveryAttempts.removeAll()
+        frozenVideoWatchdog?.detach()
+    }
+
+    private func showRecoveryLimit() {
+        guard presentedViewController == nil else { return }
+        let alert = UIAlertController(
+            title: String(localized: "Не удалось восстановить видео", bundle: AppLanguage.bundle, locale: AppLanguage.locale),
+            message: String(localized: "Попробуйте выбрать другое качество в меню плеера.", bundle: AppLanguage.bundle, locale: AppLanguage.locale),
+            preferredStyle: .alert
+        )
+        alert.addAction(UIAlertAction(title: "OK", style: .cancel))
+        present(alert, animated: true)
     }
 
     /// Adds the video that played since the last tick to «Итоги»; a jump or a pause adds nothing.
@@ -389,7 +500,7 @@ final class RezkaPlayerViewController: AVPlayerViewController {
 
     private func recordProgress(force: Bool = false, finished: Bool = false) {
         let duration = currentDuration
-        guard duration > 0, pendingSeek == nil, !isPreviewClip else { return }
+        guard duration > 0, !isRecovering, pendingSeek == nil, !isPreviewClip else { return }
         let position = finished ? duration : currentPosition
         guard position > 0 else { return }
         lastLocalSave = Date()
@@ -514,6 +625,10 @@ final class RezkaPlayerViewController: AVPlayerViewController {
         subtitleTask?.cancel()
         if let timeObserver { player?.removeTimeObserver(timeObserver) }
         if let endObserver { NotificationCenter.default.removeObserver(endObserver) }
+        if let timeJumpObserver { NotificationCenter.default.removeObserver(timeJumpObserver) }
+        timeJumpObserver = nil
+        transportObservation = nil
+        frozenVideoWatchdog?.detach()
         timeObserver = nil
         endObserver = nil
         statusObservation = nil

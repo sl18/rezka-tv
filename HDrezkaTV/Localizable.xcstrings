@@ -1106,6 +1106,16 @@
         }
       }
     },
+    "Восстанавливать застывшее видео" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recover Frozen Video"
+          }
+        }
+      }
+    },
     "Все" : {
       "localizations" : {
         "en" : {
@@ -1432,6 +1442,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A Year with REZKA"
+          }
+        }
+      }
+    },
+    "Не удалось восстановить видео" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t Recover the Video"
+          }
+        }
+      }
+    },
+    "Попробуйте выбрать другое качество в меню плеера." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try selecting a different quality in the player menu."
           }
         }
       }
