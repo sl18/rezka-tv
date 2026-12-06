@@ -304,7 +304,7 @@ enum StreamFormat: String, CaseIterable {
     case hls = "HLS"
 
     static let preferenceKey = "preferredStreamFormat"
-    static let defaultFormat: Self = .mp4
+    static let defaultFormat: Self = .hls
 
     static var current: Self {
         UserDefaults.standard.string(forKey: preferenceKey).flatMap(Self.init(rawValue:)) ?? defaultFormat
